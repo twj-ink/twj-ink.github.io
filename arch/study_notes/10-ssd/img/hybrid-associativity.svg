@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="960" height="340" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">混合映射 FTL 日志块相联度对比（Log Block Associativity）</text>
+
+  <!-- BAST -->
+  <rect x="20" y="54" width="295" height="266" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="167" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">BAST（1-to-1 专属映射）</text>
+  <text x="85" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Data Blocks</text>
+  <text x="245" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Log Blocks</text>
+  <rect x="52" y="116" width="66" height="28" rx="4" fill="#bfdbfe" stroke="#2563eb"/><text x="85" y="135" text-anchor="middle" font-size="11.5" fill="#1e3a8a">D0</text>
+  <rect x="52" y="152" width="66" height="28" rx="4" fill="#bfdbfe" stroke="#2563eb"/><text x="85" y="171" text-anchor="middle" font-size="11.5" fill="#1e3a8a">D1</text>
+  <rect x="52" y="188" width="66" height="28" rx="4" fill="#e2e8f0" stroke="#64748b"/><text x="85" y="207" text-anchor="middle" font-size="11.5" fill="#475569">D2</text>
+  <rect x="212" y="116" width="66" height="28" rx="4" fill="#fde68a" stroke="#d97706"/><text x="245" y="135" text-anchor="middle" font-size="11.5" fill="#78350f">L0</text>
+  <rect x="212" y="152" width="66" height="28" rx="4" fill="#fde68a" stroke="#d97706"/><text x="245" y="171" text-anchor="middle" font-size="11.5" fill="#78350f">L1</text>
+  <line x1="118" y1="130" x2="212" y2="130" stroke="#2563eb" stroke-width="2"/>
+  <line x1="118" y1="166" x2="212" y2="166" stroke="#2563eb" stroke-width="2"/>
+  <text x="245" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">无空 Log → 迫使 GC!</text>
+  <rect x="34" y="232" width="267" height="74" rx="6" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="167" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">痛点：Log-block Thrashing</text>
+  <text x="167" y="271" text-anchor="middle" font-size="11" fill="#334155">D2 只需写 1 页，却因 L0/L1 被占满</text>
+  <text x="167" y="289" text-anchor="middle" font-size="11" fill="#334155">而被迫提前回收未写满的日志块</text>
+
+  <!-- FAST -->
+  <rect x="332" y="54" width="295" height="266" rx="10" fill="#fefce8" stroke="#fde047" stroke-width="1.5"/>
+  <text x="479" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#854d0e">FAST（N-to-N 全相联）</text>
+  <text x="397" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Data Blocks</text>
+  <text x="557" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Log Blocks</text>
+  <rect x="364" y="116" width="66" height="28" rx="4" fill="#bfdbfe" stroke="#2563eb"/><text x="397" y="135" text-anchor="middle" font-size="11.5" fill="#1e3a8a">D0</text>
+  <rect x="364" y="152" width="66" height="28" rx="4" fill="#bfdbfe" stroke="#2563eb"/><text x="397" y="171" text-anchor="middle" font-size="11.5" fill="#1e3a8a">D1</text>
+  <rect x="364" y="188" width="66" height="28" rx="4" fill="#bfdbfe" stroke="#2563eb"/><text x="397" y="207" text-anchor="middle" font-size="11.5" fill="#1e3a8a">D2</text>
+  <rect x="524" y="132" width="66" height="28" rx="4" fill="#fde68a" stroke="#d97706"/><text x="557" y="151" text-anchor="middle" font-size="11.5" fill="#78350f">L0</text>
+  <rect x="524" y="172" width="66" height="28" rx="4" fill="#fde68a" stroke="#d97706"/><text x="557" y="191" text-anchor="middle" font-size="11.5" fill="#78350f">L1</text>
+  <line x1="430" y1="130" x2="524" y2="146" stroke="#ca8a04" stroke-width="1.8"/>
+  <line x1="430" y1="166" x2="524" y2="146" stroke="#ca8a04" stroke-width="1.8"/>
+  <line x1="430" y1="202" x2="524" y2="146" stroke="#ca8a04" stroke-width="1.8"/>
+  <line x1="430" y1="130" x2="524" y2="186" stroke="#ca8a04" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <line x1="430" y1="166" x2="524" y2="186" stroke="#ca8a04" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <line x1="430" y1="202" x2="524" y2="186" stroke="#ca8a04" stroke-width="1.4" stroke-dasharray="4 2"/>
+  <rect x="346" y="232" width="267" height="74" rx="6" fill="#ffffff" stroke="#fde047"/>
+  <text x="479" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">痛点：GC 回收连锁开销极大</text>
+  <text x="479" y="271" text-anchor="middle" font-size="11" fill="#334155">日志块利用率极高，但单块 L0 混杂</text>
+  <text x="479" y="289" text-anchor="middle" font-size="11" fill="#334155">D0/D1/D2 的页，回收时需牵连合并多块</text>
+
+  <!-- Superblock -->
+  <rect x="644" y="54" width="296" height="266" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="792" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">Superblock（N-to-K 折中）</text>
+  <rect x="660" y="98" width="264" height="58" rx="6" fill="#dcfce7" stroke="#22c55e" stroke-dasharray="5 3"/>
+  <text x="792" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Superblock 0（N 个数据块 ↔ K 个日志块）</text>
+  <rect x="674" y="122" width="42" height="24" rx="3" fill="#bfdbfe" stroke="#2563eb"/><text x="695" y="138" text-anchor="middle" font-size="10.5" fill="#1e3a8a">D0</text>
+  <rect x="722" y="122" width="42" height="24" rx="3" fill="#bfdbfe" stroke="#2563eb"/><text x="743" y="138" text-anchor="middle" font-size="10.5" fill="#1e3a8a">D1</text>
+  <line x1="768" y1="134" x2="812" y2="134" stroke="#16a34a" stroke-width="2"/>
+  <rect x="816" y="122" width="42" height="24" rx="3" fill="#fde68a" stroke="#d97706"/><text x="837" y="138" text-anchor="middle" font-size="10.5" fill="#78350f">L0</text>
+  <rect x="864" y="122" width="42" height="24" rx="3" fill="#fde68a" stroke="#d97706"/><text x="885" y="138" text-anchor="middle" font-size="10.5" fill="#78350f">L1</text>
+
+  <rect x="660" y="164" width="264" height="58" rx="6" fill="#dcfce7" stroke="#22c55e" stroke-dasharray="5 3"/>
+  <text x="792" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">Superblock 1（独立共享，互不牵连）</text>
+  <rect x="674" y="188" width="42" height="24" rx="3" fill="#bfdbfe" stroke="#2563eb"/><text x="695" y="204" text-anchor="middle" font-size="10.5" fill="#1e3a8a">D2</text>
+  <rect x="722" y="188" width="42" height="24" rx="3" fill="#bfdbfe" stroke="#2563eb"/><text x="743" y="204" text-anchor="middle" font-size="10.5" fill="#1e3a8a">D3</text>
+  <line x1="768" y1="200" x2="812" y2="200" stroke="#16a34a" stroke-width="2"/>
+  <rect x="816" y="188" width="42" height="24" rx="3" fill="#fde68a" stroke="#d97706"/><text x="837" y="204" text-anchor="middle" font-size="10.5" fill="#78350f">L2</text>
+  <rect x="864" y="188" width="42" height="24" rx="3" fill="#fde68a" stroke="#d97706"/><text x="885" y="204" text-anchor="middle" font-size="10.5" fill="#78350f">L3</text>
+
+  <rect x="660" y="232" width="264" height="74" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="792" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">优势：平衡利用率与 GC 范围</text>
+  <text x="792" y="271" text-anchor="middle" font-size="11" fill="#334155">组内共享避免 1:1 抖动，同时把合并</text>
+  <text x="792" y="289" text-anchor="middle" font-size="11" fill="#334155">影响严格限制在单个 Superblock 内</text>
+</svg>

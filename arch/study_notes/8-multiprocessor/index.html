@@ -64,11 +64,13 @@
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="arch">
 		<meta property="article:published_time" content="2026-11-12T00:00:00+00:00">
-		<meta property="article:modified_time" content="2026-11-21T19:56:50+08:00">
+		<meta property="article:modified_time" content="2026-12-13T23:43:38+08:00">
 		<meta property="article:tag" content="Arch">
 		<meta property="article:tag" content="Multiprocessor">
 		<meta property="article:tag" content="Cache Coherence">
 		<meta property="article:tag" content="Memory Consistency">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/10-ssd/">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/9-nvm/">
 			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/7-dram/">
 			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/7-lecture1/">
 			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/6-cache/">
@@ -394,12 +396,12 @@
     "dateCreated": "2026-11-12T00:00:00\u002b00:00",
     "datePublished": "2026-11-12T00:00:00\u002b00:00",
     
-    "dateModified": "2026-11-21T19:56:50\u002b08:00",
+    "dateModified": "2026-12-13T23:43:38\u002b08:00",
     
     "keywords": ["arch","Multiprocessor","Cache Coherence","Memory Consistency"],
     
     "mainEntityOfPage": "true",
-    "wordCount": "1197"
+    "wordCount": "1236"
   }]
   </script>
 
@@ -423,6 +425,8 @@
   
   
     
+
+
 
 
 
@@ -1301,7 +1305,7 @@
   <div class="flex flex-row flex-wrap items-center">
     
     
-      <time datetime="2026-11-12T00:00:00&#43;00:00">2026/11/12</time><span class="px-2 text-primary-500">&middot;</span><time datetime="2026-11-21T19:56:50&#43;08:00">Updated: 2026/11/21</time><span class="px-2 text-primary-500">&middot;</span><span>6290 words</span><span class="px-2 text-primary-500">&middot;</span><span title="Reading time">32 mins</span><span class="px-2 text-primary-500">&middot;</span><span>
+      <time datetime="2026-11-12T00:00:00&#43;00:00">2026/11/12</time><span class="px-2 text-primary-500">&middot;</span><time datetime="2026-12-13T23:43:38&#43;08:00">Updated: 2026/12/13</time><span class="px-2 text-primary-500">&middot;</span><span>6479 words</span><span class="px-2 text-primary-500">&middot;</span><span title="Reading time">33 mins</span><span class="px-2 text-primary-500">&middot;</span><span>
   
   
     
@@ -1806,6 +1810,26 @@
         class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
         Part 8:
         This Article
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/9-nvm/">
+          Part 9:
+          计算机体系结构笔记9：非易失性内存（NVM）导论
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/10-ssd/">
+          Part 10:
+          计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收
+        </a>
       </div>
     
   
@@ -2424,7 +2448,23 @@
 </table>
 <p>课件对 M 监听 BusRdX 使用 Flush，表示主存也接收旧持有者提供的最新数据；接下来请求者继续写入，主存又可能变旧。具体供数路径与是否同时更新主存取决于实现，但<strong>不能把过时的主存数据交给请求者</strong>。</p>
 <p>对于干净块，由主存还是某个 Cache 供数，需要系统仲裁。课件的 Flush* 箭头不能理解为所有共享者必须同时传输整条数据。</p>
-
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="tip">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M112.1 454.3c0 6.297 1.816 12.44 5.284 17.69l17.14 25.69c5.25 7.875 17.17 14.28 26.64 14.28h61.67c9.438 0 21.36-6.401 26.61-14.28l17.08-25.68c2.938-4.438 5.348-12.37 5.348-17.7L272 415.1h-160L112.1 454.3zM191.4 .0132C89.44 .3257 16 82.97 16 175.1c0 44.38 16.44 84.84 43.56 115.8c16.53 18.84 42.34 58.23 52.22 91.45c.0313 .25 .0938 .5166 .125 .7823h160.2c.0313-.2656 .0938-.5166 .125-.7823c9.875-33.22 35.69-72.61 52.22-91.45C351.6 260.8 368 220.4 368 175.1C368 78.61 288.9-.2837 191.4 .0132zM192 96.01c-44.13 0-80 35.89-80 79.1C112 184.8 104.8 192 96 192S80 184.8 80 176c0-61.76 50.25-111.1 112-111.1c8.844 0 16 7.159 16 16S200.8 96.01 192 96.01z"/></svg>
+</span></div>
+        <div class="grow">
+          ⭐ 记忆口诀：MESI 状态图的蓝线、红线与 Flush / Flush*
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><ul>
+<li><strong>分清视角</strong>：<strong>蓝线（实线）</strong> = 本核自己读/写（<code>PrRd</code> / <code>PrWr</code>）；<strong>红线（虚线）</strong> = 监听到其他核在总线上发请求（<code>BusRd</code> / <code>BusRdX</code>）。</li>
+<li><strong>红线去向（不用背）</strong>：监听到 <strong><code>BusRd</code></strong>（别人要读，允许共享）$\rightarrow$ <strong>统统指向 <code>S</code></strong>（<code>M/E/S → S</code>）；监听到 <strong><code>BusRdX</code></strong>（别人要独占写，必须作废）$\rightarrow$ <strong>统统指向 <code>I</code></strong>（<code>M/E/S → I</code>）。</li>
+<li><strong><code>Flush</code> vs. <code>Flush*</code>（只看数据脏不脏）</strong>：
+<ul>
+<li><strong>脏（<code>M</code>）</strong> $\rightarrow$ <strong><code>Flush</code></strong>：主存里是旧数据，<strong>请求者和主存都要抓一份</strong>（顺便更新主存）。</li>
+<li><strong>干净（<code>E</code>、<code>S</code>）</strong> $\rightarrow$ <strong><code>Flush*</code></strong>：主存里本来就是最新数据，<strong>只给请求者转发，主存不用抓</strong>（且多个 <code>S</code> 中只选一个代表供数，其余 <code>S</code> 不动）。</li>
+</ul>
+</li>
+</ul></div></div>
 <h3 class="relative group">6.5 用一个完整序列串起来
     <div id="65-用一个完整序列串起来" class="anchor"></div>
     
@@ -2895,6 +2935,26 @@
       </div>
     
   
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/9-nvm/">
+          Part 9:
+          计算机体系结构笔记9：非易失性内存（NVM）导论
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/10-ssd/">
+          Part 10:
+          计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收
+        </a>
+      </div>
+    
+  
 
 
   </details>
@@ -2951,6 +3011,19 @@
           
         </span>
         <span class="flex flex-col items-end">
+          
+            <a
+              class="flex text-right text-neutral-700 hover:text-primary-600 dark:text-neutral dark:hover:text-primary-400"
+              href="/arch/study_notes/9-nvm/">
+              <span class="leading-6">
+                计算机体系结构笔记9：非易失性内存（NVM）导论&ensp;<span class="inline-block rtl:rotate-180">&rarr;</span>
+              </span>
+            </a>
+            
+              <span class="me-6 mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <time datetime="2026-12-03T00:00:00&#43;00:00">2026/12/03</time>
+              </span>
+            
           
         </span>
       </div>

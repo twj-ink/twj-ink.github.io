@@ -1,0 +1,3977 @@
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  class="scroll-smooth"
+  data-default-appearance="light"
+  data-auto-appearance="true"><head>
+  <meta charset="utf-8">
+  
+    <meta http-equiv="content-language" content="en">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="theme-color">
+
+  
+  
+    <title>计算机体系结构笔记9：非易失性内存（NVM）导论 &middot; GaleInk&#39;s blog</title>
+    <meta name="title" content="计算机体系结构笔记9：非易失性内存（NVM）导论 &middot; GaleInk&#39;s blog">
+  
+
+  
+  
+    <meta name="description" content="从易失与非易失存储的差异出发，按材料级、阵列级、大容量扩展与可靠性四个层次，系统梳理 Flash 与 PCM 的核心原理及系统级挑战">
+  
+  
+    <meta name="keywords" content="arch,NVM,Flash,PCM,SCM,Memory Hierarchy,">
+  
+  
+  
+  <link rel="canonical" href="https://twj-ink.github.io/arch/study_notes/9-nvm/">
+  
+
+  
+  
+    <meta name="author" content="GaleInk">
+  
+  
+    
+      
+        
+          <link href="https://github.com/twj-ink" rel="me">
+        
+      
+    
+      
+        
+          <link href="https://www.zhihu.com/people/GaleInk" rel="me">
+        
+      
+    
+      
+        
+      
+    
+  
+
+  
+  <meta property="og:url" content="https://twj-ink.github.io/arch/study_notes/9-nvm/">
+	<meta property="og:site_name" content="GaleInk&#39;s blog">
+	<meta property="og:title" content="计算机体系结构笔记9：非易失性内存（NVM）导论">
+	<meta property="og:description" content="从易失与非易失存储的差异出发，按材料级、阵列级、大容量扩展与可靠性四个层次，系统梳理 Flash 与 PCM 的核心原理及系统级挑战">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="arch">
+		<meta property="article:published_time" content="2026-12-03T00:00:00+00:00">
+		<meta property="article:modified_time" content="2026-12-13T23:43:38+08:00">
+		<meta property="article:tag" content="Arch">
+		<meta property="article:tag" content="NVM">
+		<meta property="article:tag" content="Flash">
+		<meta property="article:tag" content="PCM">
+		<meta property="article:tag" content="SCM">
+		<meta property="article:tag" content="Memory Hierarchy">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/10-ssd/">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/8-multiprocessor/">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/7-dram/">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/7-lecture1/">
+			<meta property="og:see_also" content="https://twj-ink.github.io/arch/study_notes/6-cache/">
+
+  
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="计算机体系结构笔记9：非易失性内存（NVM）导论">
+	<meta name="twitter:description" content="从易失与非易失存储的差异出发，按材料级、阵列级、大容量扩展与可靠性四个层次，系统梳理 Flash 与 PCM 的核心原理及系统级挑战">
+
+  
+  
+  
+  
+    
+      
+    
+  
+    
+      
+    
+  
+    
+      
+    
+  
+  
+    
+      
+      
+        
+      
+      
+    
+  
+
+  
+  
+  
+  
+  
+  
+
+  
+
+  
+  
+  
+  
+  
+  
+  
+    
+  
+  
+    
+  
+  
+  <link
+    type="text/css"
+    rel="stylesheet"
+    href="/css/main.bundle.min.0009fe5034a6294e0fb950e36a2265016e8c86f368ce2d09a6350ccac10f409f46e99ab59f007940b750baf7178edabee2c0e5f6c1f35f1859ea9d346af5b098.css"
+    integrity="sha512-AAn&#43;UDSmKU4PuVDjaiJlAW6MhvNozi0JpjUMysEPQJ9G6Zq1nwB5QLdQuvcXjtq&#43;4sDl9sHzXxhZ6p00avWwmA==">
+
+  
+  
+  <script
+    type="text/javascript"
+    src="/js/appearance.min.6f41174b3a05b680820fe08cadbfa5fb7a7ca347b76a0955cdc68b9d8aca1ce24f0547e138cea33bcc7904d551a90afcb1cc7f2d9fe8557075d501419046c08c.js"
+    integrity="sha512-b0EXSzoFtoCCD&#43;CMrb&#43;l&#43;3p8o0e3aglVzcaLnYrKHOJPBUfhOM6jO8x5BNVRqQr8scx/LZ/oVXB11QFBkEbAjA=="></script>
+  
+  
+  
+  
+  
+    
+    <script
+      type="text/javascript"
+      src="/js/zen-mode.min.9814dee9614d32aeb56239d118edfe20acd6231424f9b19c2dd48835038414130a5e946c0d1c9087d60e60e31840c9babfd217e3d4b95643dc8d651a71ccdf4a.js"
+      integrity="sha512-mBTe6WFNMq61YjnRGO3&#43;IKzWIxQk&#43;bGcLdSINQOEFBMKXpRsDRyQh9YOYOMYQMm6v9IX49S5VkPcjWUacczfSg=="></script>
+  
+  
+    
+    <script src="/lib/zoom/zoom.min.umd.a527109b68c082a70f3697716dd72a9d5aa8b545cf800cecbbc7399f2ca6f6e0ce3e431f2062b48bbfa47c9ea42822714060bef309be073f49b9c0e30d318d7b.js" integrity="sha512-pScQm2jAgqcPNpdxbdcqnVqotUXPgAzsu8c5nyym9uDOPkMfIGK0i7&#43;kfJ6kKCJxQGC&#43;8wm&#43;Bz9JucDjDTGNew=="></script>
+  
+
+  
+  
+  
+    
+  
+  
+    
+  
+  
+    
+  
+  
+  
+  
+  
+  
+    
+    <script
+      defer
+      type="text/javascript"
+      id="script-bundle"
+      src="/js/main.bundle.min.41b4ed12500f57262596d01adec9e6a41dbd58a89603aa5316586f88c7ca8f7d70d2be92b88555194846abd83a458fe5a17b7c6dafcc302367fd37e0c1f4da9b.js"
+      integrity="sha512-QbTtElAPVyYlltAa3snmpB29WKiWA6pTFlhviMfKj31w0r6SuIVVGUhGq9g6RY/loXt8ba/MMCNn/TfgwfTamw=="
+      data-copy="Copy"
+      data-copied="Copied"></script>
+  
+
+  
+  
+
+<script src="/lib/jquery/jquery.slim.min.b0dca576e87d7eaa5850ae4e61759c065786cdb6489d68fcc82240539eebd5da522bdb4fda085ffd245808c8fe2acb2516408eb774ef26b5f6015fc6737c0ea8.js" integrity="sha512-sNylduh9fqpYUK5OYXWcBleGzbZInWj8yCJAU57r1dpSK9tP2ghf/SRYCMj&#43;KsslFkCOt3TvJrX2AV/Gc3wOqA=="></script>
+
+
+
+
+
+
+
+
+
+  
+  
+  <link
+    type="text/css"
+    rel="stylesheet"
+    href="/lib/katex/katex.min.d2ee85d2418f4d482ca2af2a3dad30d370b1c66133dea61f97d7933c92fc0cae10244f7f5cbd524a8897a1886f0d70ab04c0555ad680216b16a028354e42726c.css"
+    integrity="sha512-0u6F0kGPTUgsoq8qPa0w03CxxmEz3qYfl9eTPJL8DK4QJE9/XL1SSoiXoYhvDXCrBMBVWtaAIWsWoCg1TkJybA==">
+  
+  
+  
+  <script
+    defer
+    type="text/javascript"
+    src="/js/katex.bundle.30c179d64bdee5ed56cf63adf7227f13507841aa61a91a492e45b333d618bc901f2b196d2effcfe6716a23e01416a572441480d511b13320dba26d58e1246178.js"
+    integrity="sha512-MMF51kve5e1Wz2Ot9yJ/E1B4QaphqRpJLkWzM9YYvJAfKxltLv/P5nFqI&#43;AUFqVyRBSA1RGxMyDbom1Y4SRheA=="
+    id="katex-render"></script>
+  
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+
+
+
+
+
+  
+  
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+  
+
+  
+  <script type="application/ld+json">
+  [{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "articleSection": "Arches",
+    "name": "计算机体系结构笔记9：非易失性内存（NVM）导论",
+    "headline": "计算机体系结构笔记9：非易失性内存（NVM）导论",
+    
+    "inLanguage": "en",
+    "url" : "https://twj-ink.github.io/arch/study_notes/9-nvm/",
+    "author" : {
+      "@type": "Person",
+      "name": "GaleInk"
+    },
+    "copyrightYear": "2026",
+    "dateCreated": "2026-12-03T00:00:00\u002b00:00",
+    "datePublished": "2026-12-03T00:00:00\u002b00:00",
+    
+    "dateModified": "2026-12-13T23:43:38\u002b08:00",
+    
+    "keywords": ["arch","NVM","Flash","PCM","SCM","Memory Hierarchy"],
+    
+    "mainEntityOfPage": "true",
+    "wordCount": "1967"
+  }]
+  </script>
+
+
+
+  
+  
+    
+
+
+
+
+  
+
+  
+  
+    
+
+  
+
+  
+  
+    
+
+
+
+
+
+
+
+  
+
+  
+  
+    
+      <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+      <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+      <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+      <script>
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuWmwe8cR2YHXYAc5I-Z194igWTf4P7uc",
+      authDomain: "ink-site-b44a5.firebaseapp.com",
+      projectId: "ink-site-b44a5",
+      storageBucket: "ink-site-b44a5.firebasestorage.app",
+      messagingSenderId: "30175690030",
+      appId: "1:30175690030:web:1de6f2d3ad3c3e28d58ebf",
+      measurementId:  null 
+    };
+
+        var app = firebase.initializeApp(firebaseConfig);
+        var db = firebase.firestore();
+        var auth = firebase.auth();
+
+      </script>
+    
+  
+
+  
+  
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  <body
+    class="flex flex-col h-screen m-auto leading-7 max-w-7xl px-6 sm:px-14 md:px-24 lg:px-32 text-lg bg-neutral text-neutral-900 dark:bg-neutral-800 dark:text-neutral bf-scrollbar"
+    data-default-background="solid">
+    <div class="sunset-background" aria-hidden="true">
+  <video
+    muted
+    loop
+    playsinline
+    webkit-playsinline
+    disablepictureinpicture
+    disableremoteplayback
+    controlslist="nodownload nofullscreen noremoteplayback"
+    x-webkit-airplay="deny"
+    x5-playsinline
+    x5-video-player-type="h5-page"
+    x5-video-player-fullscreen="false"
+    preload="none"
+    tabindex="-1"
+    poster="/videos/home-sunset-poster.jpg">
+    <source data-src="/videos/home-sunset.mp4" type="video/mp4">
+  </video>
+  <div class="sunset-background__veil"></div>
+</div>
+
+    <div id="the-top" class="absolute flex self-center">
+      <a
+        class="px-3 py-1 text-sm -translate-y-8 rounded-b-lg bg-primary-200 focus:translate-y-0 dark:bg-neutral-600"
+        href="#main-content">
+        <span class="font-bold text-primary-600 pe-2 dark:text-primary-400">&darr;</span>
+        Skip to main content
+      </a>
+    </div>
+    
+    
+      <div class="min-h-[148px]"></div>
+<div class="fixed inset-x-0 z-100">
+  <div
+    id="menu-blur"
+    class="absolute opacity-0 inset-x-0 top-0 h-full single_hero_background nozoom backdrop-blur-2xl shadow-2xl bg-neutral/25 dark:bg-neutral-800/25"></div>
+  <div class="relative m-auto leading-7 max-w-7xl px-6 sm:px-14 md:px-24 lg:px-32">
+    <div class="main-menu flex items-center w-full gap-2 p-1 pl-0">
+  
+  
+    <a href="/" class="text-base font-medium truncate min-w-0 shrink">
+      GaleInk&rsquo;s blog
+    </a>
+  
+  <div class="flex items-center ms-auto">
+    <div class="hidden md:flex">
+      <nav class="flex items-center gap-x-5 h-12">
+  
+    
+      
+  
+    <a
+      href="/castle/"
+      
+      class="flex items-center bf-icon-color-hover"
+      aria-label="Blog"
+      title="文章归档">
+      
+      
+        <span class="text-base font-medium break-normal">
+          Blog
+        </span>
+      
+    </a>
+  
+
+    
+      
+  
+    <div class="nested-menu">
+      <div class="cursor-pointer flex items-center">
+        <a
+          
+            tabindex="0"
+          
+          aria-label="Topics"
+          class="flex items-center text-base font-medium bf-icon-color-hover"
+          title="">
+          
+          <span class="text-bg font-bg break-normal" title="">
+            Topics
+          </span>
+          <span>
+            <span class="relative block icon"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 20 20"
+  fill="currentColor"
+  aria-hidden="true"
+>
+  <path
+    fill-rule="evenodd"
+    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+    clip-rule="evenodd"
+  />
+</svg>
+</span>
+          </span>
+        </a>
+      </div>
+      <div class="menuhide">
+        <div class="pt-2 p-5 mt-2 rounded-xl backdrop-blur shadow-2xl bg-neutral/25 dark:bg-neutral-800/25">
+          <div class="flex flex-col space-y-3">
+            
+              <a
+                href="/ics/"
+                
+                aria-label="ICS"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="ICS">
+                  ICS
+                </span>
+              </a>
+            
+              <a
+                href="/os/"
+                
+                aria-label="OS"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="Operating Systems">
+                  OS
+                </span>
+              </a>
+            
+              <a
+                href="/arch/"
+                
+                aria-label="Arch"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="Arches">
+                  Arch
+                </span>
+              </a>
+            
+              <a
+                href="/logic/"
+                
+                aria-label="Logic"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="Logics">
+                  Logic
+                </span>
+              </a>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  
+
+    
+      
+  
+    <a
+      href="/projects/"
+      
+      class="flex items-center bf-icon-color-hover"
+      aria-label="Projects"
+      title="项目">
+      
+      
+        <span class="text-base font-medium break-normal">
+          Projects
+        </span>
+      
+    </a>
+  
+
+    
+      
+  
+    <a
+      href="/focus/"
+      
+      class="flex items-center bf-icon-color-hover"
+      aria-label="Focus"
+      title="Focus">
+      
+      
+        <span class="text-base font-medium break-normal">
+          Focus
+        </span>
+      
+    </a>
+  
+
+    
+      
+  
+    <div class="nested-menu">
+      <div class="cursor-pointer flex items-center">
+        <a
+          
+            tabindex="0"
+          
+          aria-label="Life"
+          class="flex items-center text-base font-medium bf-icon-color-hover"
+          title="">
+          
+          <span class="text-bg font-bg break-normal" title="">
+            Life
+          </span>
+          <span>
+            <span class="relative block icon"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 20 20"
+  fill="currentColor"
+  aria-hidden="true"
+>
+  <path
+    fill-rule="evenodd"
+    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+    clip-rule="evenodd"
+  />
+</svg>
+</span>
+          </span>
+        </a>
+      </div>
+      <div class="menuhide">
+        <div class="pt-2 p-5 mt-2 rounded-xl backdrop-blur shadow-2xl bg-neutral/25 dark:bg-neutral-800/25">
+          <div class="flex flex-col space-y-3">
+            
+              <a
+                href="/intern/"
+                
+                aria-label="Intern"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="实习">
+                  Intern
+                </span>
+              </a>
+            
+              <a
+                href="/game/"
+                
+                aria-label="Game"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="GAME">
+                  Game
+                </span>
+              </a>
+            
+              <a
+                href="/gallery/"
+                
+                aria-label="Gallery"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="Gallery">
+                  Gallery
+                </span>
+              </a>
+            
+              <a
+                href="/diary/"
+                
+                aria-label="Diary"
+                class="flex items-center bf-icon-color-hover">
+                
+                <span class="text-sm font-sm" title="日记">
+                  Diary
+                </span>
+              </a>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  
+
+    
+      
+  
+    <a
+      href="https://github.com/twj-ink/"
+      
+        target="_blank"
+      
+      class="flex items-center bf-icon-color-hover"
+      aria-label="github"
+      title="">
+      
+        <span >
+          <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+</span>
+        </span>
+      
+      
+    </a>
+  
+
+    
+      
+  
+    <a
+      href="https://www.zhihu.com/people/GaleInk"
+      
+        target="_blank"
+      
+      class="flex items-center bf-icon-color-hover"
+      aria-label="zhihu"
+      title="">
+      
+        <span >
+          <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/>
+</svg></span>
+        </span>
+      
+      
+    </a>
+  
+
+    
+  
+
+  
+
+  
+
+  
+    <button
+      id="search-button"
+      aria-label="Search"
+      class="text-base bf-icon-color-hover"
+      title="Search (/)">
+      <span class="relative block icon"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="search" class="svg-inline--fa fa-search fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+</span>
+    </button>
+  
+
+  
+    <div class="flex items-center">
+      <button
+        id="appearance-switcher"
+        aria-label="Dark mode switcher"
+        type="button"
+        class="text-base bf-icon-color-hover">
+        <div class="flex items-center justify-center dark:hidden">
+          <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M32 256c0-123.8 100.3-224 223.8-224c11.36 0 29.7 1.668 40.9 3.746c9.616 1.777 11.75 14.63 3.279 19.44C245 86.5 211.2 144.6 211.2 207.8c0 109.7 99.71 193 208.3 172.3c9.561-1.805 16.28 9.324 10.11 16.95C387.9 448.6 324.8 480 255.8 480C132.1 480 32 379.6 32 256z"/></svg>
+</span>
+        </div>
+        <div class="items-center justify-center hidden dark:flex">
+          <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 159.1c-53.02 0-95.1 42.98-95.1 95.1S202.1 351.1 256 351.1s95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347L446.1 255.1l63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7l-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89L164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6L12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256l-63.15 91.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7l19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109l109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69 0-127.1-57.31-127.1-127.1c0-70.69 57.31-127.1 127.1-127.1s127.1 57.3 127.1 127.1C383.1 326.7 326.7 383.1 256 383.1z"/></svg>
+</span>
+        </div>
+      </button>
+    </div>
+  
+</nav>
+
+
+
+    </div>
+    <div class="flex md:hidden">
+      <div class="flex items-center h-14 gap-4">
+  
+    <button
+      id="search-button-mobile"
+      aria-label="Search"
+      class="flex items-center justify-center bf-icon-color-hover"
+      title="Search (/)">
+      <span class="relative block icon"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="search" class="svg-inline--fa fa-search fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+</span>
+    </button>
+  
+
+  
+    <button
+      id="appearance-switcher-mobile"
+      type="button"
+      aria-label="Dark mode switcher"
+      class="flex items-center justify-center text-neutral-900 hover:text-primary-600 dark:text-neutral-200 dark:hover:text-primary-400">
+      <div class="dark:hidden">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M32 256c0-123.8 100.3-224 223.8-224c11.36 0 29.7 1.668 40.9 3.746c9.616 1.777 11.75 14.63 3.279 19.44C245 86.5 211.2 144.6 211.2 207.8c0 109.7 99.71 193 208.3 172.3c9.561-1.805 16.28 9.324 10.11 16.95C387.9 448.6 324.8 480 255.8 480C132.1 480 32 379.6 32 256z"/></svg>
+</span>
+      </div>
+      <div class="hidden dark:block">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 159.1c-53.02 0-95.1 42.98-95.1 95.1S202.1 351.1 256 351.1s95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347L446.1 255.1l63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7l-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89L164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6L12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256l-63.15 91.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7l19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109l109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69 0-127.1-57.31-127.1-127.1c0-70.69 57.31-127.1 127.1-127.1s127.1 57.3 127.1 127.1C383.1 326.7 326.7 383.1 256 383.1z"/></svg>
+</span>
+      </div>
+    </button>
+  
+
+  
+    <input type="checkbox" id="mobile-menu-toggle" autocomplete="off" class="hidden peer">
+    <label for="mobile-menu-toggle" class="flex items-center justify-center cursor-pointer bf-icon-color-hover">
+      <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="currentColor" d="M0 96C0 78.33 14.33 64 32 64H416C433.7 64 448 78.33 448 96C448 113.7 433.7 128 416 128H32C14.33 128 0 113.7 0 96zM0 256C0 238.3 14.33 224 32 224H416C433.7 224 448 238.3 448 256C448 273.7 433.7 288 416 288H32C14.33 288 0 273.7 0 256zM416 448H32C14.33 448 0 433.7 0 416C0 398.3 14.33 384 32 384H416C433.7 384 448 398.3 448 416C448 433.7 433.7 448 416 448z"/></svg>
+</span>
+    </label>
+
+    <div
+      role="dialog"
+      aria-modal="true"
+      style="scrollbar-gutter: stable;"
+      class="fixed inset-0 z-50 invisible overflow-y-auto px-6 py-20 opacity-0 transition-[opacity,visibility] duration-300 peer-checked:visible peer-checked:opacity-100 bg-neutral-50/97 dark:bg-neutral-900/99
+      bf-scrollbar">
+      <label
+        for="mobile-menu-toggle"
+        class="fixed end-8 top-5 flex items-center justify-center z-50 h-12 w-12 cursor-pointer select-none rounded-full bf-icon-color-hover border bf-border-color bf-border-color-hover bg-neutral-50 dark:bg-neutral-900">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path fill="currentColor" d="M310.6 361.4c12.5 12.5 12.5 32.75 0 45.25C304.4 412.9 296.2 416 288 416s-16.38-3.125-22.62-9.375L160 301.3L54.63 406.6C48.38 412.9 40.19 416 32 416S15.63 412.9 9.375 406.6c-12.5-12.5-12.5-32.75 0-45.25l105.4-105.4L9.375 150.6c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 210.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-105.4 105.4L310.6 361.4z"/></svg>
+</span>
+      </label>
+      <nav class="mx-auto max-w-md space-y-6">
+        
+  
+    
+    <div class="px-2">
+      <a
+        href="/castle/"
+        aria-label="Blog"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+        <span title="文章归档" class="text-2xl font-bold tracking-tight">
+          Blog
+        </span>
+        
+      </a>
+
+      
+    </div>
+  
+    
+    <div class="px-2">
+      <a
+        href=""
+        aria-label="Topics"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+        <span title="" class="text-2xl font-bold tracking-tight">
+          Topics
+        </span>
+        
+          <label
+            for="fullscreen-submenu-topics"
+            class="ms-auto flex items-center justify-center h-10 w-10 cursor-pointer rounded-lg bf-icon-color-hover border bf-border-color bf-border-color-hover">
+            <span class="relative block icon"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 20 20"
+  fill="currentColor"
+  aria-hidden="true"
+>
+  <path
+    fill-rule="evenodd"
+    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+    clip-rule="evenodd"
+  />
+</svg>
+</span>
+          </label>
+        
+      </a>
+
+      
+        <input checked type="checkbox" id="fullscreen-submenu-topics" autocomplete="off" class="hidden peer/full">
+
+        <div
+          class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 peer-checked/full:grid-rows-[1fr]">
+          <div class="overflow-hidden">
+            <div class="ms-7 mt-4">
+              
+                <a
+                  href="/ics/"
+                  aria-label="ICS"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="ICS" class="text-lg">
+                    ICS
+                  </span>
+                </a>
+              
+                <a
+                  href="/os/"
+                  aria-label="OS"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="Operating Systems" class="text-lg">
+                    OS
+                  </span>
+                </a>
+              
+                <a
+                  href="/arch/"
+                  aria-label="Arch"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="Arches" class="text-lg">
+                    Arch
+                  </span>
+                </a>
+              
+                <a
+                  href="/logic/"
+                  aria-label="Logic"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="Logics" class="text-lg">
+                    Logic
+                  </span>
+                </a>
+              
+            </div>
+          </div>
+        </div>
+      
+    </div>
+  
+    
+    <div class="px-2">
+      <a
+        href="/projects/"
+        aria-label="Projects"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+        <span title="项目" class="text-2xl font-bold tracking-tight">
+          Projects
+        </span>
+        
+      </a>
+
+      
+    </div>
+  
+    
+    <div class="px-2">
+      <a
+        href="/focus/"
+        aria-label="Focus"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+        <span title="Focus" class="text-2xl font-bold tracking-tight">
+          Focus
+        </span>
+        
+      </a>
+
+      
+    </div>
+  
+    
+    <div class="px-2">
+      <a
+        href=""
+        aria-label="Life"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+        <span title="" class="text-2xl font-bold tracking-tight">
+          Life
+        </span>
+        
+          <label
+            for="fullscreen-submenu-life"
+            class="ms-auto flex items-center justify-center h-10 w-10 cursor-pointer rounded-lg bf-icon-color-hover border bf-border-color bf-border-color-hover">
+            <span class="relative block icon"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 20 20"
+  fill="currentColor"
+  aria-hidden="true"
+>
+  <path
+    fill-rule="evenodd"
+    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+    clip-rule="evenodd"
+  />
+</svg>
+</span>
+          </label>
+        
+      </a>
+
+      
+        <input checked type="checkbox" id="fullscreen-submenu-life" autocomplete="off" class="hidden peer/full">
+
+        <div
+          class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 peer-checked/full:grid-rows-[1fr]">
+          <div class="overflow-hidden">
+            <div class="ms-7 mt-4">
+              
+                <a
+                  href="/intern/"
+                  aria-label="Intern"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="实习" class="text-lg">
+                    Intern
+                  </span>
+                </a>
+              
+                <a
+                  href="/game/"
+                  aria-label="Game"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="GAME" class="text-lg">
+                    Game
+                  </span>
+                </a>
+              
+                <a
+                  href="/gallery/"
+                  aria-label="Gallery"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="Gallery" class="text-lg">
+                    Gallery
+                  </span>
+                </a>
+              
+                <a
+                  href="/diary/"
+                  aria-label="Diary"
+                  
+                  class="flex items-center gap-3 p-2 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+                  
+                  <span title="日记" class="text-lg">
+                    Diary
+                  </span>
+                </a>
+              
+            </div>
+          </div>
+        </div>
+      
+    </div>
+  
+    
+    <div class="px-2">
+      <a
+        href="https://github.com/twj-ink/"
+        aria-label="github"
+        
+          target="_blank"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+          <span class="flex items-center justify-center h-8 w-8 text-2xl">
+            <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+</span>
+          </span>
+        
+        <span title="" class="text-2xl font-bold tracking-tight">
+          
+        </span>
+        
+      </a>
+
+      
+    </div>
+  
+    
+    <div class="px-2">
+      <a
+        href="https://www.zhihu.com/people/GaleInk"
+        aria-label="zhihu"
+        
+          target="_blank"
+        
+        class="flex items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200">
+        
+          <span class="flex items-center justify-center h-8 w-8 text-2xl">
+            <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/>
+</svg></span>
+          </span>
+        
+        <span title="" class="text-2xl font-bold tracking-tight">
+          
+        </span>
+        
+      </a>
+
+      
+    </div>
+  
+
+        
+  
+
+        
+  
+
+      </nav>
+    </div>
+  
+</div>
+
+
+
+
+
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+  <script>
+    (function () {
+      var mainmenu = document.querySelector(".main-menu");
+      if (!mainmenu) return;
+
+      var path = window.location.pathname;
+      var links = mainmenu.querySelectorAll('a[href="' + path + '"]');
+
+      links.forEach(function (link) {
+        var targets = link.querySelectorAll("span");
+        targets.forEach(function (el) {
+          el.classList.add("active");
+        });
+      });
+    })();
+  </script>
+
+
+  </div>
+</div>
+
+
+<script
+  type="text/javascript"
+  src="/js/background-blur.min.605b3b942818f0ab5a717ae446135ec46b8ee5a2ad12ae56fb90dc2a76ce30c388f9fec8bcc18db15bd47e3fa8a09d779fa12aa9c184cf614a315bc72c6c163d.js"
+  integrity="sha512-YFs7lCgY8KtacXrkRhNexGuO5aKtEq5W&#43;5DcKnbOMMOI&#43;f7IvMGNsVvUfj&#43;ooJ13n6EqqcGEz2FKMVvHLGwWPQ=="
+  data-blur-id="menu-blur"></script>
+
+    
+    <div class="relative flex flex-col grow">
+      <main id="main-content" class="grow">
+        
+  
+  <article>
+    
+    
+
+    
+    <header id="single_header" class="mt-5 max-w-prose">
+      
+      <h1 class="mt-0 text-4xl font-extrabold text-neutral-900 dark:text-neutral">
+        计算机体系结构笔记9：非易失性内存（NVM）导论
+      </h1>
+      <div class="mt-1 mb-6 text-base text-neutral-500 dark:text-neutral-400 print:hidden">
+        
+
+
+
+
+
+  
+  
+
+
+
+  
+
+  
+  
+  
+    
+  
+
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+    
+  
+
+  
+
+  
+    
+  
+
+
+  <div class="flex flex-row flex-wrap items-center">
+    
+    
+      <time datetime="2026-12-03T00:00:00&#43;00:00">2026/12/03</time><span class="px-2 text-primary-500">&middot;</span><time datetime="2026-12-13T23:43:38&#43;08:00">Updated: 2026/12/13</time><span class="px-2 text-primary-500">&middot;</span><span>8697 words</span><span class="px-2 text-primary-500">&middot;</span><span title="Reading time">44 mins</span><span class="px-2 text-primary-500">&middot;</span><span>
+  
+  
+    
+    
+      
+      
+        
+        
+      
+      
+    
+  
+  <span
+    id="views_arch/study_notes/9-nvm/index.md"
+    class="animate-pulse inline-block text-transparent max-h-3 rounded-full -mt-[2px] align-middle bg-neutral-300 dark:bg-neutral-400"
+    title="views"
+    >loading</span
+  >
+  <span class="inline-block align-text-bottom"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+<path fill="currentColor" d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></span>
+</span>
+<span class="px-2 text-primary-500">&middot;</span><span>
+  
+  
+    
+    
+      
+      
+        
+        
+      
+      
+    
+  
+  <span
+    id="likes_arch/study_notes/9-nvm/index.md"
+    class="animate-pulse inline-block text-transparent max-h-3 rounded-full -mt-[2px] align-middle bg-neutral-300 dark:bg-neutral-400"
+    title="likes"
+    >loading</span
+  >
+  <span class="inline-block align-text-bottom"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<path fill="currentColor" d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/></svg></span></span>
+</span>
+<span class="px-2 text-primary-500">&middot;</span><span>
+  <button
+    id="button_likes"
+    class="rounded-md border border-primary-400 px-1 py-[1px] text-xs font-normal text-primary-700 dark:border-primary-600 dark:text-primary-400">
+    <span id="button_likes_heart" class="inline-block align-text-bottom hidden"
+      ><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<path fill="currentColor" d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/></svg></span>
+    </span>
+    <span id="button_likes_emtpty_heart" class="inline-block align-text-bottom"
+      ><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<path fill="currentColor" d="M244 84L255.1 96L267.1 84.02C300.6 51.37 347 36.51 392.6 44.1C461.5 55.58 512 115.2 512 185.1V190.9C512 232.4 494.8 272.1 464.4 300.4L283.7 469.1C276.2 476.1 266.3 480 256 480C245.7 480 235.8 476.1 228.3 469.1L47.59 300.4C17.23 272.1 0 232.4 0 190.9V185.1C0 115.2 50.52 55.58 119.4 44.1C164.1 36.51 211.4 51.37 244 84C243.1 84 244 84.01 244 84L244 84zM255.1 163.9L210.1 117.1C188.4 96.28 157.6 86.4 127.3 91.44C81.55 99.07 48 138.7 48 185.1V190.9C48 219.1 59.71 246.1 80.34 265.3L256 429.3L431.7 265.3C452.3 246.1 464 219.1 464 190.9V185.1C464 138.7 430.4 99.07 384.7 91.44C354.4 86.4 323.6 96.28 301.9 117.1L255.1 163.9z"/></svg></span></span
+    >
+    <span id="button_likes_text">&nbsp;Like</span>
+  </button>
+</span><span class="px-2 text-primary-500">&middot;</span><span class="mb-[2px]">
+  <span
+    id="zen-mode-button"
+    class="text-lg hover:text-primary-500"
+    title="Enable zen mode"
+    data-title-i18n-disable="Enable zen mode"
+    data-title-i18n-enable="Disable zen mode">
+    <span class="inline-block align-text-bottom"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" width="50px" height="50px">
+    <path fill="currentColor" d="M 12.980469 4 C 9.1204688 4 5.9804688 7.14 5.9804688 11 L 6 26 L 9.9804688 26 L 9.9804688 11 C 9.9804688 9.35 11.320469 8 12.980469 8 L 40.019531 8 C 41.679531 8 43.019531 9.35 43.019531 11 L 43.019531 39 C 43.019531 40.65 41.679531 42 40.019531 42 L 29 42 C 29 43.54 28.420938 44.94 27.460938 46 L 40.019531 46 C 43.879531 46 47.019531 42.86 47.019531 39 L 47.019531 11 C 47.019531 7.14 43.879531 4 40.019531 4 L 12.980469 4 z M 7 28 C 4.794 28 3 29.794 3 32 L 3 42 C 3 44.206 4.794 46 7 46 L 23 46 C 25.206 46 27 44.206 27 42 L 27 32 C 27 29.794 25.206 28 23 28 L 7 28 z M 7 32 L 23 32 L 23.001953 42 L 7 42 L 7 32 z"/>
+</svg></span></span>
+  </span>
+</span>
+
+    
+
+    
+    
+  </div>
+
+  
+
+  
+  
+
+  
+  
+
+
+
+      </div>
+      
+        
+  
+  
+  
+  
+  
+  
+
+  
+
+  
+    
+    
+<div class="flex author">
+  
+    
+    
+      
+    
+    
+      
+      
+      
+        
+        
+        
+      
+      <img
+        class="!mt-0 !mb-0 h-24 w-24 rounded-full me-4"
+        width="96"
+        height="96"
+        alt="GaleInk"
+        src="/img/avatar_hu_fd19e2102814dddd.jpg"
+        data-zoom-src="/img/avatar_hu_60898f5dd3b3acc4.jpg">
+    
+  
+  <div class="place-self-center">
+    
+      <div class="text-[0.6rem] uppercase leading-3 text-neutral-500 dark:text-neutral-400">
+        Author
+      </div>
+      <div class="font-semibold leading-6 text-neutral-800 dark:text-neutral-300">
+        GaleInk
+      </div>
+    
+    
+      <div class="text-sm text-neutral-700 dark:text-neutral-400">A Breezing Gale ~</div>
+    
+    <div class="text-2xl sm:text-lg">
+  <div class="flex flex-wrap text-neutral-400 dark:text-neutral-500">
+    
+      
+        <a
+          class="px-1 hover:text-primary-700 dark:hover:text-primary-400"
+          href="https://github.com/twj-ink"
+          target="_blank"
+          aria-label="Github"
+          title="Github"
+          rel="me noopener noreferrer"
+          ><span class="inline-block align-text-bottom"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+</span></span></a
+        >
+      
+    
+      
+        <a
+          class="px-1 hover:text-primary-700 dark:hover:text-primary-400"
+          href="https://www.zhihu.com/people/GaleInk"
+          target="_blank"
+          aria-label="Zhihu"
+          title="Zhihu"
+          rel="me noopener noreferrer"
+          ><span class="inline-block align-text-bottom"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/>
+</svg></span></span></a
+        >
+      
+    
+      
+        <a
+          class="px-1 hover:text-primary-700 dark:hover:text-primary-400"
+          href="mailto:298731943@qq.com"
+          target="_blank"
+          aria-label="Email"
+          title="Email"
+          rel="me noopener noreferrer"
+          ><span class="inline-block align-text-bottom"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M207.8 20.73c-93.45 18.32-168.7 93.66-187 187.1c-27.64 140.9 68.65 266.2 199.1 285.1c19.01 2.888 36.17-12.26 36.17-31.49l.0001-.6631c0-15.74-11.44-28.88-26.84-31.24c-84.35-12.98-149.2-86.13-149.2-174.2c0-102.9 88.61-185.5 193.4-175.4c91.54 8.869 158.6 91.25 158.6 183.2l0 16.16c0 22.09-17.94 40.05-40 40.05s-40.01-17.96-40.01-40.05v-120.1c0-8.847-7.161-16.02-16.01-16.02l-31.98 .0036c-7.299 0-13.2 4.992-15.12 11.68c-24.85-12.15-54.24-16.38-86.06-5.106c-38.75 13.73-68.12 48.91-73.72 89.64c-9.483 69.01 43.81 128 110.9 128c26.44 0 50.43-9.544 69.59-24.88c24 31.3 65.23 48.69 109.4 37.49C465.2 369.3 496 324.1 495.1 277.2V256.3C495.1 107.1 361.2-9.332 207.8 20.73zM239.1 304.3c-26.47 0-48-21.56-48-48.05s21.53-48.05 48-48.05s48 21.56 48 48.05S266.5 304.3 239.1 304.3z"/></svg>
+</span></span></a
+        >
+      
+    
+  </div>
+
+</div>
+  </div>
+</div>
+
+  
+
+  
+
+  
+    <div class="mb-5"></div>
+  
+
+      
+    </header>
+
+    
+    <section class="flex flex-col max-w-full mt-0 prose dark:prose-invert lg:flex-row">
+      
+      
+      
+      
+      
+        <div class="order-first lg:ms-auto px-0 lg:order-last lg:ps-8 lg:max-w-2xs">
+          <div class="toc ps-5 print:hidden lg:sticky lg:top-[140px]">
+            <details
+  open
+  id="TOCView"
+  class="toc-right mt-0 overflow-y-auto overscroll-contain bf-scrollbar rounded-lg -ms-5 ps-5 pe-2 hidden lg:block">
+  <summary
+    class="block py-1 text-lg font-semibold cursor-pointer bg-neutral-100 text-neutral-800 -ms-5 ps-5 dark:bg-neutral-700 dark:text-neutral-100 lg:hidden">
+    Table of Contents
+  </summary>
+  <div
+    class="min-w-[220px] py-2 border-dotted border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+    <nav id="TableOfContents">
+  <ul>
+    <li><a href="#课程大纲总览">课程大纲总览</a></li>
+    <li><a href="#一引入为什么需要非易失性内存">一、引入：为什么需要非易失性内存？</a>
+      <ul>
+        <li><a href="#11-回顾易失性内存的局限">1.1 回顾：易失性内存的局限</a></li>
+        <li><a href="#12-非易失性存储的演进与分类">1.2 非易失性存储的演进与分类</a></li>
+        <li><a href="#13-scm-在存储层次中的市场定位">1.3 SCM 在存储层次中的市场定位</a></li>
+      </ul>
+    </li>
+    <li><a href="#二nvm-0基础知识电阻态与基本操作抽象">二、NVM #0：基础知识——电阻态与基本操作抽象</a></li>
+    <li><a href="#三nvm-1材料级原理非易失性是如何实现的">三、NVM #1：材料级原理——非易失性是如何实现的？</a>
+      <ul>
+        <li><a href="#31-flash-的材料结构与工作原理">3.1 Flash 的材料结构与工作原理</a>
+          <ul>
+            <li><a href="#单元结构浮栅晶体管floating-gate-mosfet">单元结构：浮栅晶体管（Floating-Gate MOSFET）</a></li>
+            <li><a href="#program--erase--read-物理过程">Program / Erase / Read 物理过程</a></li>
+          </ul>
+        </li>
+        <li><a href="#32-pcmphase-change-memory--pram的材料结构与工作原理">3.2 PCM（Phase Change Memory / PRAM）的材料结构与工作原理</a>
+          <ul>
+            <li><a href="#单元结构与相变材料">单元结构与相变材料</a></li>
+            <li><a href="#-易混点pcm-与-flash-的逻辑定义相反">⭐ 易混点：PCM 与 Flash 的逻辑定义相反</a></li>
+            <li><a href="#set--reset--read-操作温度-时间脉冲控制">SET / RESET / READ 操作（温度-时间脉冲控制）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#四nvm-2阵列级组织从单个单元到存储芯片">四、NVM #2：阵列级组织——从单个单元到存储芯片</a>
+      <ul>
+        <li><a href="#41-flash-阵列操控的四种电压">4.1 Flash 阵列操控的四种电压</a></li>
+        <li><a href="#42-nand-flash-vs-nor-flash">4.2 NAND Flash vs. NOR Flash</a></li>
+        <li><a href="#43-pcm-存储阵列与访问架构">4.3 PCM 存储阵列与访问架构</a>
+          <ul>
+            <li><a href="#先认清图中的关键部件以中间虚线为界">先认清图中的关键部件（以中间虚线为界）</a></li>
+            <li><a href="#按时间顺序走一遍三阶段流程">按时间顺序走一遍三阶段流程</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#五nvm-3大容量扩展mlc-机制与系统级挑战">五、NVM #3：大容量扩展——MLC 机制与系统级挑战</a>
+      <ul>
+        <li><a href="#51-flash-mlcispp-与固有延迟波动">5.1 Flash MLC：ISPP 与固有延迟波动</a>
+          <ul>
+            <li><a href="#原理与-isppincremental-step-pulse-programming">原理与 ISPP（Incremental Step Pulse Programming）</a></li>
+            <li><a href="#挑战固有延迟波动intrinsic-latency-variation">挑战：固有延迟波动（Intrinsic Latency Variation）</a></li>
+            <li><a href="#随擦写周期pe-cycle与页类型变化的特征">随擦写周期（PE Cycle）与页类型变化的特征</a></li>
+          </ul>
+        </li>
+        <li><a href="#52-pcm-mlc电阻漂移resistance-drift">5.2 PCM MLC：电阻漂移（Resistance Drift）</a>
+          <ul>
+            <li><a href="#原理与编程">原理与编程</a></li>
+            <li><a href="#挑战电阻漂移resistance-drift与刷新">挑战：电阻漂移（Resistance Drift）与刷新</a></li>
+          </ul>
+        </li>
+        <li><a href="#53-进阶主题大容量内存的系统级挑战huge-page-table">5.3 进阶主题：大容量内存的系统级挑战——Huge Page Table</a>
+          <ul>
+            <li><a href="#量化示例17-gib-oracle-sga1000-个进程连接tlb-容量-1024-项">量化示例（17 GiB Oracle SGA，1000 个进程/连接，TLB 容量 1024 项）</a></li>
+            <li><a href="#解决方案hugepage大页">解决方案：Hugepage（大页）</a></li>
+            <li><a href="#2-mib-hugepage-收益对比同一-17-gib-示例">2 MiB Hugepage 收益对比（同一 17 GiB 示例）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#六nvm-4可靠性问题非易失并非绝对不变">六、NVM #4：可靠性问题——“非易失”并非绝对不变</a>
+      <ul>
+        <li><a href="#61-材料级错误retention-error保持错误">6.1 材料级错误：Retention Error（保持错误）</a></li>
+        <li><a href="#62-阵列级错误disturbance-error-与-nand-阵列操作">6.2 阵列级错误：Disturbance Error 与 NAND 阵列操作</a>
+          <ul>
+            <li><a href="#1-阵列级读取array-level-read与读干扰read-disturbance">1. 阵列级读取（Array-level Read）与读干扰（Read Disturbance）</a></li>
+            <li><a href="#2-阵列级编程array-level-program与编程干扰program-interference">2. 阵列级编程（Array-level Program）与编程干扰（Program Interference）</a></li>
+            <li><a href="#3-阵列级擦除array-level-erase">3. 阵列级擦除（Array-level Erase）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#七主流与新兴存储技术横向对比">七、主流与新兴存储技术横向对比</a>
+      <ul>
+        <li><a href="#核心结论">核心结论</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+  </div>
+</details>
+<details class="toc-inside mt-0 overflow-hidden rounded-lg -ms-5 ps-5 lg:hidden">
+  <summary
+    class="py-1 text-lg font-semibold cursor-pointer bg-neutral-100 text-neutral-800 -ms-5 ps-5 dark:bg-neutral-700 dark:text-neutral-100 lg:hidden">
+    Table of Contents
+  </summary>
+  <div
+    class="py-2 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+    <nav id="TableOfContents">
+  <ul>
+    <li><a href="#课程大纲总览">课程大纲总览</a></li>
+    <li><a href="#一引入为什么需要非易失性内存">一、引入：为什么需要非易失性内存？</a>
+      <ul>
+        <li><a href="#11-回顾易失性内存的局限">1.1 回顾：易失性内存的局限</a></li>
+        <li><a href="#12-非易失性存储的演进与分类">1.2 非易失性存储的演进与分类</a></li>
+        <li><a href="#13-scm-在存储层次中的市场定位">1.3 SCM 在存储层次中的市场定位</a></li>
+      </ul>
+    </li>
+    <li><a href="#二nvm-0基础知识电阻态与基本操作抽象">二、NVM #0：基础知识——电阻态与基本操作抽象</a></li>
+    <li><a href="#三nvm-1材料级原理非易失性是如何实现的">三、NVM #1：材料级原理——非易失性是如何实现的？</a>
+      <ul>
+        <li><a href="#31-flash-的材料结构与工作原理">3.1 Flash 的材料结构与工作原理</a>
+          <ul>
+            <li><a href="#单元结构浮栅晶体管floating-gate-mosfet">单元结构：浮栅晶体管（Floating-Gate MOSFET）</a></li>
+            <li><a href="#program--erase--read-物理过程">Program / Erase / Read 物理过程</a></li>
+          </ul>
+        </li>
+        <li><a href="#32-pcmphase-change-memory--pram的材料结构与工作原理">3.2 PCM（Phase Change Memory / PRAM）的材料结构与工作原理</a>
+          <ul>
+            <li><a href="#单元结构与相变材料">单元结构与相变材料</a></li>
+            <li><a href="#-易混点pcm-与-flash-的逻辑定义相反">⭐ 易混点：PCM 与 Flash 的逻辑定义相反</a></li>
+            <li><a href="#set--reset--read-操作温度-时间脉冲控制">SET / RESET / READ 操作（温度-时间脉冲控制）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#四nvm-2阵列级组织从单个单元到存储芯片">四、NVM #2：阵列级组织——从单个单元到存储芯片</a>
+      <ul>
+        <li><a href="#41-flash-阵列操控的四种电压">4.1 Flash 阵列操控的四种电压</a></li>
+        <li><a href="#42-nand-flash-vs-nor-flash">4.2 NAND Flash vs. NOR Flash</a></li>
+        <li><a href="#43-pcm-存储阵列与访问架构">4.3 PCM 存储阵列与访问架构</a>
+          <ul>
+            <li><a href="#先认清图中的关键部件以中间虚线为界">先认清图中的关键部件（以中间虚线为界）</a></li>
+            <li><a href="#按时间顺序走一遍三阶段流程">按时间顺序走一遍三阶段流程</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#五nvm-3大容量扩展mlc-机制与系统级挑战">五、NVM #3：大容量扩展——MLC 机制与系统级挑战</a>
+      <ul>
+        <li><a href="#51-flash-mlcispp-与固有延迟波动">5.1 Flash MLC：ISPP 与固有延迟波动</a>
+          <ul>
+            <li><a href="#原理与-isppincremental-step-pulse-programming">原理与 ISPP（Incremental Step Pulse Programming）</a></li>
+            <li><a href="#挑战固有延迟波动intrinsic-latency-variation">挑战：固有延迟波动（Intrinsic Latency Variation）</a></li>
+            <li><a href="#随擦写周期pe-cycle与页类型变化的特征">随擦写周期（PE Cycle）与页类型变化的特征</a></li>
+          </ul>
+        </li>
+        <li><a href="#52-pcm-mlc电阻漂移resistance-drift">5.2 PCM MLC：电阻漂移（Resistance Drift）</a>
+          <ul>
+            <li><a href="#原理与编程">原理与编程</a></li>
+            <li><a href="#挑战电阻漂移resistance-drift与刷新">挑战：电阻漂移（Resistance Drift）与刷新</a></li>
+          </ul>
+        </li>
+        <li><a href="#53-进阶主题大容量内存的系统级挑战huge-page-table">5.3 进阶主题：大容量内存的系统级挑战——Huge Page Table</a>
+          <ul>
+            <li><a href="#量化示例17-gib-oracle-sga1000-个进程连接tlb-容量-1024-项">量化示例（17 GiB Oracle SGA，1000 个进程/连接，TLB 容量 1024 项）</a></li>
+            <li><a href="#解决方案hugepage大页">解决方案：Hugepage（大页）</a></li>
+            <li><a href="#2-mib-hugepage-收益对比同一-17-gib-示例">2 MiB Hugepage 收益对比（同一 17 GiB 示例）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#六nvm-4可靠性问题非易失并非绝对不变">六、NVM #4：可靠性问题——“非易失”并非绝对不变</a>
+      <ul>
+        <li><a href="#61-材料级错误retention-error保持错误">6.1 材料级错误：Retention Error（保持错误）</a></li>
+        <li><a href="#62-阵列级错误disturbance-error-与-nand-阵列操作">6.2 阵列级错误：Disturbance Error 与 NAND 阵列操作</a>
+          <ul>
+            <li><a href="#1-阵列级读取array-level-read与读干扰read-disturbance">1. 阵列级读取（Array-level Read）与读干扰（Read Disturbance）</a></li>
+            <li><a href="#2-阵列级编程array-level-program与编程干扰program-interference">2. 阵列级编程（Array-level Program）与编程干扰（Program Interference）</a></li>
+            <li><a href="#3-阵列级擦除array-level-erase">3. 阵列级擦除（Array-level Erase）</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><a href="#七主流与新兴存储技术横向对比">七、主流与新兴存储技术横向对比</a>
+      <ul>
+        <li><a href="#核心结论">核心结论</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+  </div>
+</details>
+
+
+<script>
+  (function () {
+    'use strict'
+
+    const SCROLL_OFFSET_RATIO = 0.33
+    const TOC_SELECTOR = '#TableOfContents'
+    const ANCHOR_SELECTOR = '.anchor'
+    const TOC_LINK_SELECTOR = 'a[href^="#"]'
+    const NESTED_LIST_SELECTOR = 'li ul'
+    const ACTIVE_CLASS = 'active'
+    let isJumpingToAnchor = false
+
+    function getActiveAnchorId(anchors, offsetRatio) {
+      const threshold = window.scrollY + window.innerHeight * offsetRatio
+      const tocLinks = [...document.querySelectorAll('#TableOfContents a[href^="#"]')]
+      const tocIds = new Set(tocLinks.map(link => link.getAttribute('href').substring(1)))
+
+      if (isJumpingToAnchor) {
+        for (let i = 0; i < anchors.length; i++) {
+          const anchor = anchors[i]
+          if (!tocIds.has(anchor.id)) continue
+          const top = anchor.getBoundingClientRect().top + window.scrollY
+          if (Math.abs(window.scrollY - top) < 100) {
+            return anchor.id
+          }
+        }
+      }
+
+      for (let i = anchors.length - 1; i >= 0; i--) {
+        const top = anchors[i].getBoundingClientRect().top + window.scrollY
+        if (top <= threshold && tocIds.has(anchors[i].id)) {
+          return anchors[i].id
+        }
+      }
+      return anchors.find(anchor => tocIds.has(anchor.id))?.id || ''
+    }
+
+    function updateTOC({ toc, anchors, links, scrollOffset, collapseInactive }) {
+      const activeId = getActiveAnchorId(anchors, scrollOffset)
+      if (!activeId) return
+
+      links.forEach(link => {
+        const isActive = link.getAttribute('href') === `#${activeId}`
+        link.classList.toggle(ACTIVE_CLASS, isActive)
+
+        if (collapseInactive) {
+          const ul = link.closest('li')?.querySelector('ul')
+          if (ul) ul.style.display = isActive ? '' : 'none'
+        }
+      })
+
+      if (collapseInactive) {
+        const activeLink = toc.querySelector(`a[href="#${CSS.escape(activeId)}"]`)
+        let el = activeLink
+        while (el && el !== toc) {
+          if (el.tagName === 'UL') el.style.display = ''
+          if (el.tagName === 'LI') el.querySelector('ul')?.style.setProperty('display', '')
+          el = el.parentElement
+        }
+      }
+    }
+
+    function initTOC() {
+      const toc = document.querySelector(TOC_SELECTOR)
+      if (!toc) return
+
+      const collapseInactive = false
+      const anchors = [...document.querySelectorAll(ANCHOR_SELECTOR)]
+      const links = [...toc.querySelectorAll(TOC_LINK_SELECTOR)]
+
+      if (collapseInactive) {
+        toc.querySelectorAll(NESTED_LIST_SELECTOR).forEach(ul => ul.style.display = 'none')
+      }
+
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          isJumpingToAnchor = true
+        })
+      })
+
+      const config = {
+        toc,
+        anchors,
+        links,
+        scrollOffset: SCROLL_OFFSET_RATIO,
+        collapseInactive
+      }
+
+      window.addEventListener('scroll', () => updateTOC(config), { passive: true })
+      window.addEventListener('hashchange', () => updateTOC(config), { passive: true })
+
+      updateTOC(config)
+    }
+
+    document.readyState === 'loading'
+      ? document.addEventListener('DOMContentLoaded', initTOC)
+      : initTOC()
+  })()
+</script>
+
+
+          </div>
+        </div>
+      
+
+
+      <div class="min-w-0 min-h-0 max-w-fit">
+        
+  <details
+    class="mt-2 mb-5 overflow-hidden rounded-lg ms-0 ps-5"
+    >
+    
+  <summary
+    class="py-1 text-lg font-semibold cursor-pointer bg-primary-200 text-neutral-800 -ms-5 ps-5 dark:bg-primary-800 dark:text-neutral-100">
+    Computer Architecture::Notes -
+    This article is part of a series.
+  </summary>
+  
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/6-cache/">
+          Part 6:
+          计算机体系结构笔记6：Cache与存储层次
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/7-dram/">
+          Part 7:
+          计算机体系结构笔记7：DRAM组织与访问
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/7-lecture1/">
+          Part 7:
+          计算机体系结构笔记7：讲座分享1
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/8-multiprocessor/">
+          Part 8:
+          计算机体系结构笔记8：多处理器与缓存一致性
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        Part 9:
+        This Article
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/10-ssd/">
+          Part 10:
+          计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收
+        </a>
+      </div>
+    
+  
+
+
+  </details>
+
+
+        <div class="article-content max-w-prose mb-20">
+          
+
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="tip">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M112.1 454.3c0 6.297 1.816 12.44 5.284 17.69l17.14 25.69c5.25 7.875 17.17 14.28 26.64 14.28h61.67c9.438 0 21.36-6.401 26.61-14.28l17.08-25.68c2.938-4.438 5.348-12.37 5.348-17.7L272 415.1h-160L112.1 454.3zM191.4 .0132C89.44 .3257 16 82.97 16 175.1c0 44.38 16.44 84.84 43.56 115.8c16.53 18.84 42.34 58.23 52.22 91.45c.0313 .25 .0938 .5166 .125 .7823h160.2c.0313-.2656 .0938-.5166 .125-.7823c9.875-33.22 35.69-72.61 52.22-91.45C351.6 260.8 368 220.4 368 175.1C368 78.61 288.9-.2837 191.4 .0132zM192 96.01c-44.13 0-80 35.89-80 79.1C112 184.8 104.8 192 96 192S80 184.8 80 176c0-61.76 50.25-111.1 112-111.1c8.844 0 16 7.159 16 16S200.8 96.01 192 96.01z"/></svg>
+</span></div>
+        <div class="grow">
+          本讲主线
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>本讲由浅入深、自底向上地介绍非易失性内存（Non-Volatile Memory, NVM / Storage-Class Memory, SCM），重点聚焦于最成熟且广泛应用的 <strong>Flash</strong> 与 <strong>PCM（相变存储器）</strong>。整节课沿着四个层次展开：</p>
+<ol>
+<li><strong>材料级（Cell）</strong>：数据如何在断电后保持？（电阻态、FN 隧穿、焦耳热相变）</li>
+<li><strong>阵列级（Array）</strong>：单个单元如何组织成可寻址的存储阵列？（NOR vs. NAND、PCM 阵列与寻址）</li>
+<li><strong>大容量扩展（MLC &amp; System）</strong>：如何在相同面积内存入更多 bit？容量变大后给操作系统带来什么新问题？（ISPP、延迟波动、电阻漂移、Hugepage）</li>
+<li><strong>可靠性（Reliability）</strong>：非易失真的等于“永久不变”吗？（保持错误 Retention Error 与干扰错误 Disturbance Error）</li>
+</ol></div></div><p>本文依据课程课件《NVM (Introduction)》（Jie Zhang, PKU；改编自 KAIST EE488, Myoungsoo Jung）整理，并结合体系结构视角对关键机制与易混点做了展开。</p>
+<hr>
+
+<h2 class="relative group">课程大纲总览
+    <div id="课程大纲总览" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e8%af%be%e7%a8%8b%e5%a4%a7%e7%ba%b2%e6%80%bb%e8%a7%88" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<table>
+	<thead>
+			<tr>
+					<th>模块</th>
+					<th>层次</th>
+					<th>核心问题</th>
+					<th>关键概念与技术</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>引入</strong></td>
+					<td>背景与定位</td>
+					<td>为什么需要 NVM？它在存储层次中处于什么位置？</td>
+					<td>Volatile vs. NVM、发展史、SCM 定位</td>
+			</tr>
+			<tr>
+					<td><strong>NVM #0</strong></td>
+					<td>基础抽象</td>
+					<td>存储系统如何定义 <code>0</code>/<code>1</code>、编程、擦除与读取？</td>
+					<td>电阻态、Program / Erase、Read Reference</td>
+			</tr>
+			<tr>
+					<td><strong>NVM #1</strong></td>
+					<td>材料级原理</td>
+					<td>非易失性在物理上是如何实现的？</td>
+					<td>Flash（浮栅、FN 隧穿）、PCM（GST、焦耳热、SET/RESET）</td>
+			</tr>
+			<tr>
+					<td><strong>NVM #2</strong></td>
+					<td>阵列级组织</td>
+					<td>单元如何组成大规模阵列并完成寻址？</td>
+					<td>Flash 四种电压、NOR vs. NAND、PCM 1T1R 与三阶段寻址</td>
+			</tr>
+			<tr>
+					<td><strong>NVM #3</strong></td>
+					<td>大容量扩展</td>
+					<td>如何提升密度？TB 级内存带来什么系统挑战？</td>
+					<td>SLC/MLC/TLC、ISPP、延迟/功耗/BER 波动、PCM 电阻漂移、Hugepage</td>
+			</tr>
+			<tr>
+					<td><strong>NVM #4</strong></td>
+					<td>可靠性问题</td>
+					<td>为什么 NVM 仍会出错？如何缓解？</td>
+					<td>Retention Error（TAT、晶化）、Disturbance（读干扰、WL-to-WL 干扰、Page Scrambling）</td>
+			</tr>
+			<tr>
+					<td><strong>总结</strong></td>
+					<td>横向对比</td>
+					<td>各类 NVM 与 DRAM/HDD 相比优劣如何？</td>
+					<td>Memristor / STT-MRAM / PCM / DRAM / Flash / HDD 多维对比</td>
+			</tr>
+	</tbody>
+</table>
+<hr>
+
+<h2 class="relative group">一、引入：为什么需要非易失性内存？
+    <div id="一引入为什么需要非易失性内存" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e4%b8%80%e5%bc%95%e5%85%a5%e4%b8%ba%e4%bb%80%e4%b9%88%e9%9c%80%e8%a6%81%e9%9d%9e%e6%98%93%e5%a4%b1%e6%80%a7%e5%86%85%e5%ad%98" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+
+<h3 class="relative group">1.1 回顾：易失性内存的局限
+    <div id="11-回顾易失性内存的局限" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#11-%e5%9b%9e%e9%a1%be%e6%98%93%e5%a4%b1%e6%80%a7%e5%86%85%e5%ad%98%e7%9a%84%e5%b1%80%e9%99%90" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>前面学习的 <strong>SRAM</strong> 与 <strong>DRAM</strong> 都属于<strong>易失性内存（Volatile Memory）</strong>，只有在持续供电时才能保存信息：</p>
+<ul>
+<li><strong>SRAM</strong>：由交叉耦合反相器与访问晶体管构成，依靠稳态电路保存 <code>0</code>/<code>1</code>，不需要刷新，但断电即丢失。</li>
+<li><strong>DRAM</strong>：采用 1T1C（1 个晶体管 + 1 个电容）结构，依靠电容电荷表示数据。不仅断电丢失，即便通电也因电容漏电（data leak）而必须周期性刷新（refresh）。</li>
+</ul>
+<p>相比之下，<strong>非易失性内存（Non-Volatile Memory, NVM）<strong>能够在</strong>断电（power off）后依然保存数据</strong>，满足音乐、电影、游戏、书籍、数据库等持久化存储需求。</p>
+
+<h3 class="relative group">1.2 非易失性存储的演进与分类
+    <div id="12-非易失性存储的演进与分类" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#12-%e9%9d%9e%e6%98%93%e5%a4%b1%e6%80%a7%e5%ad%98%e5%82%a8%e7%9a%84%e6%bc%94%e8%bf%9b%e4%b8%8e%e5%88%86%e7%b1%bb" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>人类保存信息的载体经历了漫长演进：</p>
+<div class="highlight-wrapper"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">岩画 (Petroglyphs) → 木简 (Mokkan) → 纸张 (105~) → 磁存储 (1980~) → 光盘 (1990~) → 硅基存储 (2002~)</span></span></code></pre></div></div>
+<p>半导体非易失存储的两个关键里程碑：</p>
+<ul>
+<li><strong>1967 年</strong>：Daewon Kahng（姜大元）基于 P-MOSFET 和 Al-gate 技术发明了首个半导体非易失性存储器件（浮栅晶体管）。</li>
+<li><strong>1980 年</strong>：Fujio Masuoka（舛冈富士雄）发明了闪存（Flash）。</li>
+</ul>
+<p>按演进阶段，半导体存储层次可分为传统体系与新兴体系：</p>
+<table>
+	<thead>
+			<tr>
+					<th>体系</th>
+					<th>大类</th>
+					<th>具体类型与特征</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>传统 MOS 存储层次</strong></td>
+					<td>RAM（易失）</td>
+					<td><strong>SRAM</strong>（无需刷新，1970 Intel）、<strong>DRAM</strong>（需刷新，1970 Intel）</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td>ROM（非易失）</td>
+					<td><strong>Mask ROM (MROM)</strong>（固定不可改写）→ <strong>Programmable ROM (PROM)</strong>（可写） → <strong>EPROM</strong>（紫外线 UV 擦除）→ <strong>EEPROM</strong>（Electrical Erase电擦除）→ <strong>Flash</strong>（NAND type / NOR type）</td>
+			</tr>
+			<tr>
+					<td><strong>新兴 NVM 层次</strong></td>
+					<td>非易失随机存取存储器</td>
+					<td><strong>FeRAM</strong>（Ferroelectirc RAM, 铁电，但是和铁和磁性没有关系）、<strong>MRAM</strong>（Magneto-resistive memory, 磁阻记忆体，是SRAM的替代）、<strong>PCM</strong>（Phase Change Memory, 相变记忆体，是DRAM的替代）、<strong>Flash</strong>（如 3D V-NAND，容量比DRAM多，延迟比DRAM长）</td>
+			</tr>
+	</tbody>
+</table>
+
+<h3 class="relative group">1.3 SCM 在存储层次中的市场定位
+    <div id="13-scm-在存储层次中的市场定位" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#13-scm-%e5%9c%a8%e5%ad%98%e5%82%a8%e5%b1%82%e6%ac%a1%e4%b8%ad%e7%9a%84%e5%b8%82%e5%9c%ba%e5%ae%9a%e4%bd%8d" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>NVM 也常被称为 <strong>存储级内存（Storage-Class Memory, SCM）</strong>。从**访问延迟（Access Time）<strong>与</strong>单位成本（Cost, USD/GB）**两个维度看，传统外存（HDD、NAND）与易失主存（DRAM、SRAM）之间存在巨大的性能与价格鸿沟：</p>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="SCM 在存储层次中的市场定位"
+    src="./img/scm-position.png"
+    ><figcaption>课程课件：SCM（如 PCM）填补传统 Storage 与易失性 Memory 之间的鸿沟</figcaption></figure>
+<table>
+	<thead>
+			<tr>
+					<th>层次</th>
+					<th>典型介质</th>
+					<th>访问延迟量级</th>
+					<th>成本量级（USD/GB）</th>
+					<th>易失性</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>Storage（外存）</strong></td>
+					<td>HDD</td>
+					<td>$10^{-3} \sim 10^{-2}\text{ s}$</td>
+					<td>$10^{-2} \sim 10^{-1}$</td>
+					<td>非易失</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td>NAND Flash</td>
+					<td>$10^{-5} \sim 10^{-4}\text{ s}$</td>
+					<td>$10^{-1} \sim 10^{0}$</td>
+					<td>非易失</td>
+			</tr>
+			<tr>
+					<td><strong>SCM（存储级内存）</strong></td>
+					<td><strong>PCM 等新兴 NVM</strong></td>
+					<td><strong>$10^{-8} \sim 10^{-6}\text{ s}$</strong></td>
+					<td><strong>$10^{-1} \sim 10^{1}$</strong></td>
+					<td><strong>非易失</strong></td>
+			</tr>
+			<tr>
+					<td><strong>Memory（主存/缓存）</strong></td>
+					<td>DRAM</td>
+					<td>$\sim 10^{-8}\text{ s}$</td>
+					<td>$10^{0} \sim 10^{1}$</td>
+					<td>易失</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td>SRAM</td>
+					<td>$10^{-10} \sim 10^{-9}\text{ s}$</td>
+					<td>$10^{2} \sim 10^{3}$</td>
+					<td>易失</td>
+			</tr>
+	</tbody>
+</table>
+<p>理想 SCM 的设计目标包括：<strong>高可扩展性（Scalability）</strong>、<strong>高可靠性（High reliability）</strong>、<strong>长耐久度（Long endurance）</strong>、<strong>支持多电阻态编程（Multiple programming resistance states）<strong>以及</strong>低器件间差异（Low device-to-device variation）</strong>。</p>
+<hr>
+
+<h2 class="relative group">二、NVM #0：基础知识——电阻态与基本操作抽象
+    <div id="二nvm-0基础知识电阻态与基本操作抽象" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e4%ba%8cnvm-0%e5%9f%ba%e7%a1%80%e7%9f%a5%e8%af%86%e7%94%b5%e9%98%bb%e6%80%81%e4%b8%8e%e5%9f%ba%e6%9c%ac%e6%93%8d%e4%bd%9c%e6%8a%bd%e8%b1%a1" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>在深入具体器件物理之前，先建立统一的存储单元抽象模型：</p>
+<ul>
+<li><strong>逻辑“0”与“1”的本质</strong>：在 NVM 系统中，数据由存储单元的**电阻状态（Resistance Status）**决定。以通用抽象（及本讲 Flash 约定）为例：
+<ul>
+<li><strong>低电阻（Low Resistance）</strong> $\rightarrow$ 逻辑 <code>0</code></li>
+<li><strong>高电阻（High Resistance）</strong> $\rightarrow$ 逻辑 <code>1</code></li>
+</ul>
+</li>
+<li><strong>Program（编程）</strong>：将单元电阻从<strong>低阻态变为高阻态</strong>（<code>0</code> $\rightarrow$ <code>1</code>）。</li>
+<li><strong>Erase（擦除）</strong>：将单元电阻从<strong>高阻态恢复为低阻态</strong>（<code>1</code> $\rightarrow$ <code>0</code>）。</li>
+<li><strong>Read（读取）</strong>：
+<ul>
+<li>高阻与低阻是<strong>相对概念</strong>，必须设定一个**读取参考阈值（Read Reference）**来区分。</li>
+<li>实际电路通过施加读电压并检测**电流强度（Current Strength）**来判断电阻：
+<ul>
+<li>电流高于参考值（低阻）$\rightarrow$ 读出 <code>0</code></li>
+<li>电流低于参考值（高阻）$\rightarrow$ 读出 <code>1</code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="important">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M287.9 0C297.1 0 305.5 5.25 309.5 13.52L378.1 154.8L531.4 177.5C540.4 178.8 547.8 185.1 550.7 193.7C553.5 202.4 551.2 211.9 544.8 218.2L433.6 328.4L459.9 483.9C461.4 492.9 457.7 502.1 450.2 507.4C442.8 512.7 432.1 513.4 424.9 509.1L287.9 435.9L150.1 509.1C142.9 513.4 133.1 512.7 125.6 507.4C118.2 502.1 114.5 492.9 115.1 483.9L142.2 328.4L31.11 218.2C24.65 211.9 22.36 202.4 25.2 193.7C28.03 185.1 35.5 178.8 44.49 177.5L197.7 154.8L266.3 13.52C270.4 5.249 278.7 0 287.9 0L287.9 0zM287.9 78.95L235.4 187.2C231.9 194.3 225.1 199.3 217.3 200.5L98.98 217.9L184.9 303C190.4 308.5 192.9 316.4 191.6 324.1L171.4 443.7L276.6 387.5C283.7 383.7 292.2 383.7 299.2 387.5L404.4 443.7L384.2 324.1C382.9 316.4 385.5 308.5 391 303L476.9 217.9L358.6 200.5C350.7 199.3 343.9 194.3 340.5 187.2L287.9 78.95z"/></svg></span></div>
+        <div class="grow">
+          非易失性内存的本质定义
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p><strong>“非易失性内存由能够永久（持久）保持其电阻状态的非易失性存储材料构成。”</strong></p></div></div><hr>
+
+<h2 class="relative group">三、NVM #1：材料级原理——非易失性是如何实现的？
+    <div id="三nvm-1材料级原理非易失性是如何实现的" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e4%b8%89nvm-1%e6%9d%90%e6%96%99%e7%ba%a7%e5%8e%9f%e7%90%86%e9%9d%9e%e6%98%93%e5%a4%b1%e6%80%a7%e6%98%af%e5%a6%82%e4%bd%95%e5%ae%9e%e7%8e%b0%e7%9a%84" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>新兴 NVM 技术可以按其<strong>表征电阻态的物理机制</strong>分为四大类：</p>
+<table>
+	<thead>
+			<tr>
+					<th>技术</th>
+					<th>决定电阻态的物理量</th>
+					<th>本讲重点</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>Flash</strong></td>
+					<td>浮栅中的<strong>电子数量</strong>（Amount of electrons）</td>
+					<td>重点讲解（成熟、普及）</td>
+			</tr>
+			<tr>
+					<td><strong>PCM</strong></td>
+					<td>相变材料的<strong>晶态/非晶态相变</strong>（Phase of material）</td>
+					<td>重点讲解（成熟、典型 SCM）</td>
+			</tr>
+			<tr>
+					<td><strong>MRAM</strong></td>
+					<td>磁性材料的<strong>磁化方向</strong>（Magnetization）</td>
+					<td>了解</td>
+			</tr>
+			<tr>
+					<td><strong>FeRAM</strong></td>
+					<td>铁电材料的<strong>极化方向</strong>（Polarization）</td>
+					<td>了解</td>
+			</tr>
+	</tbody>
+</table>
+
+<h3 class="relative group">3.1 Flash 的材料结构与工作原理
+    <div id="31-flash-的材料结构与工作原理" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#31-flash-%e7%9a%84%e6%9d%90%e6%96%99%e7%bb%93%e6%9e%84%e4%b8%8e%e5%b7%a5%e4%bd%9c%e5%8e%9f%e7%90%86" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+
+<h4 class="relative group">单元结构：浮栅晶体管（Floating-Gate MOSFET）
+    <div id="单元结构浮栅晶体管floating-gate-mosfet" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%8d%95%e5%85%83%e7%bb%93%e6%9e%84%e6%b5%ae%e6%a0%85%e6%99%b6%e4%bd%93%e7%ae%a1floating-gate-mosfet" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>Flash 单元是在标准 MOSFET 的控制栅（Control Gate, CG）与硅衬底（p-type Silicon substrate）之间，嵌入一层被上下绝缘体（Insulator / 氧化层）完全包裹的<strong>浮栅（Floating Gate, FG）</strong>：</p>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash 浮栅晶体管单元结构"
+    src="./img/flash-cell.png"
+    ><figcaption>课程课件：Flash 单元物理结构、SEM 截面图与电路符号</figcaption></figure>
+<ul>
+<li><strong>电阻态来源</strong>：浮栅（FG）中存储的电子数量。</li>
+<li><strong>编程驱动方式</strong>：施加<strong>高电压（High voltage）</strong>。</li>
+</ul>
+
+<h4 class="relative group">Program / Erase / Read 物理过程
+    <div id="program--erase--read-物理过程" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#program--erase--read-%e7%89%a9%e7%90%86%e8%bf%87%e7%a8%8b" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<ol>
+<li>
+<p><strong>Program（编程）—— Fowler-Nordheim Tunneling（FN 隧穿）</strong></p>
+<ul>
+<li>在控制栅施加约 $20\text{ V}$ 高压（$V_{cg} = 20\text{ V}$），衬底接地（$V_{sub} = 0\text{ V}$）。</li>
+<li>强电场使硅衬底中的电子发生量子隧穿，穿过下层绝缘氧化层进入浮栅。</li>
+<li><strong>非易失性来源</strong>：撤去电压后，进入浮栅的电子被上下两层绝缘体牢牢束缚在浮栅中，断电也不会流失。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash Program 过程（FN 隧穿）"
+    src="./img/flash-program.png"
+    ><figcaption>课程课件：控制栅施加 20V 高压，电子穿过绝缘层隧穿进入浮栅</figcaption></figure>
+</li>
+<li>
+<p><strong>Erase（擦除）—— 反向 FN 隧穿</strong></p>
+<ul>
+<li>控制栅接地（$V_{cg} = 0\text{ V}$），在衬底施加约 $20\text{ V}$ 高压（$V_{sub} = 20\text{ V}$）。</li>
+<li>反向强电场将浮栅中的电子拉回衬底，单元恢复到擦除态（Erased）。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash Erase 过程（反向隧穿）"
+    src="./img/flash-erase.png"
+    ><figcaption>课程课件：衬底施加 20V 高压，浮栅中的电子穿回衬底完成擦除</figcaption></figure>
+</li>
+<li>
+<p><strong>Read（读取）</strong></p>
+<ul>
+<li>对比两种状态：<strong>Programmed 单元</strong>浮栅带负电（阻碍沟道形成，阈值电压高）；<strong>Erased 单元</strong>浮栅无多余负电（等效正电，易形成沟道，阈值电压低）。</li>
+<li>在控制栅加读取参考电压（示意中 $V_{cg} = 0\text{ V}$），漏极加 $V_d = 1\text{ V}$：
+<ul>
+<li><strong>Erased 单元</strong>：尽管控制栅为 $0\text{ V}$，依然有电流从漏极流向源极（低阻 $\rightarrow$ <code>0</code>）。</li>
+<li><strong>Programmed 单元</strong>：浮栅负电阻止导通，几乎无电流（高阻 $\rightarrow$ <code>1</code>）。</li>
+</ul>
+</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash Read 过程对比"
+    src="./img/flash-read.png"
+    ><figcaption>课程课件：Programmed 与 Erased 单元在相同读取电压下的导通差异</figcaption></figure>
+</li>
+<li>
+<p><strong>读操作中的 $V_{pass}$ 电压（用于 NAND 串联结构中“导通绕过”未选中单元）</strong></p>
+<ul>
+<li>在控制栅施加约 $5\text{ V}$ 的中等电压（$V_{cg} = 5\text{ V}$，$V_{sub} = 0\text{ V}$）。</li>
+<li>产生的电场不足以引发电子隧穿，但足以将 p 型衬底中的正电荷（课件表述为 protons，半导体物理中实际为空穴 holes）推离表面，在衬底表层轻松形成导电沟道，使该单元<strong>无论原本存的是 <code>0</code> 还是 <code>1</code> 都强制导通</strong>（相当于通路）。</li>
+<li><strong>为什么需要 $V_{pass}$？</strong> 这正是为后文 <strong>NAND Flash 的串联结构</strong>服务的：由于多个 Flash 单元串联在同一条位线上，当需要读取/测量<strong>中间某一个单元</strong>时，必须把两侧所有未选中的单元都施加 $V_{pass}$ 给“pass 掉”（强制导通），整条串是否流过电流才完全由中间被测的目标单元决定。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash Read Vpass 导通沟道过程"
+    src="./img/flash-vpass.png"
+    ><figcaption>课程课件：施加约 5V 的 Vpass 电压在衬底表层感应出导电沟道</figcaption></figure>
+</li>
+</ol>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="note">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM256 128c17.67 0 32 14.33 32 32c0 17.67-14.33 32-32 32S224 177.7 224 160C224 142.3 238.3 128 256 128zM296 384h-80C202.8 384 192 373.3 192 360s10.75-24 24-24h16v-64H224c-13.25 0-24-10.75-24-24S210.8 224 224 224h32c13.25 0 24 10.75 24 24v88h16c13.25 0 24 10.75 24 24S309.3 384 296 384z"/></svg>
+</span></div>
+        <div class="grow">
+          ⭐ 易混点：Flash 的逻辑 <code>0</code>/<code>1</code> 约定
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>本课件为了与“低阻 = 0、高阻 = 1”的抽象保持一致，将 <strong>Flash 的擦除态（低阻）记为 <code>0</code>，编程态（高阻）记为 <code>1</code></strong>。在很多工业界 NAND Flash 手册中，习惯反过来把擦除态记为 <code>1</code>、编程态记为 <code>0</code>。复习和做题时应以当前上下文的电阻态定义为准，理解物理本质（浮栅电子多 $\leftrightarrow$ 高阈值/高阻）即可。</p></div></div><hr>
+
+<h3 class="relative group">3.2 PCM（Phase Change Memory / PRAM）的材料结构与工作原理
+    <div id="32-pcmphase-change-memory--pram的材料结构与工作原理" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#32-pcmphase-change-memory--pram%e7%9a%84%e6%9d%90%e6%96%99%e7%bb%93%e6%9e%84%e4%b8%8e%e5%b7%a5%e4%bd%9c%e5%8e%9f%e7%90%86" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+
+<h4 class="relative group">单元结构与相变材料
+    <div id="单元结构与相变材料" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%8d%95%e5%85%83%e7%bb%93%e6%9e%84%e4%b8%8e%e7%9b%b8%e5%8f%98%e6%9d%90%e6%96%99" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>PCM 利用硫系相变材料（Chalcogenide），最典型的是 <strong>$\text{Ge}_2\text{Sb}_2\text{Te}_5$（简称 GST）</strong>。单元自上而下由**顶电极（Top Electrode）— GST 相变层 — 绝缘介质（Dielectric）包裹的加热器（Heater，如 TiN）— 底电极（Bottom Electrode）**构成。</p>
+<ul>
+<li><strong>注意</strong>：只有与加热器尖端接触的那一小块半球形**活性区域（Active / Programmable Region）**发生相变（典型的“蘑菇头”结构）。</li>
+<li><strong>编程驱动方式</strong>：通过电流产生<strong>焦耳热（Joule heating）<strong>升高局部温度，结合</strong>加热电流幅值</strong>与<strong>冷却速率</strong>控制相态。</li>
+</ul>
+
+<h4 class="relative group">⭐ 易混点：PCM 与 Flash 的逻辑定义相反
+    <div id="-易混点pcm-与-flash-的逻辑定义相反" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#-%e6%98%93%e6%b7%b7%e7%82%b9pcm-%e4%b8%8e-flash-%e7%9a%84%e9%80%bb%e8%be%91%e5%ae%9a%e4%b9%89%e7%9b%b8%e5%8f%8d" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>GST 的非晶态与多晶态之间存在巨大的电阻率差异（通常相差数个数量级）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>相态</th>
+					<th>微观结构</th>
+					<th>电阻率</th>
+					<th>PCM 逻辑值</th>
+					<th>对应操作</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>Amorphous（非晶态）</strong></td>
+					<td>原子排列杂乱无序</td>
+					<td><strong>高电阻率（High R）</strong></td>
+					<td><strong>Logic <code>0</code></strong></td>
+					<td><strong>RESET</strong></td>
+			</tr>
+			<tr>
+					<td><strong>Crystalline（晶态/多晶态）</strong></td>
+					<td>原子排列规则有序</td>
+					<td><strong>低电阻率（Low R）</strong></td>
+					<td><strong>Logic <code>1</code></strong></td>
+					<td><strong>SET</strong></td>
+			</tr>
+	</tbody>
+</table>
+<blockquote><p><strong>切记</strong>：与本讲 Flash 的定义不同，在 PCM 中 <strong>高阻态代表 <code>0</code>，低阻态代表 <code>1</code></strong>。</p>
+</blockquote>
+<h4 class="relative group">SET / RESET / READ 操作（温度-时间脉冲控制）
+    <div id="set--reset--read-操作温度-时间脉冲控制" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#set--reset--read-%e6%93%8d%e4%bd%9c%e6%b8%a9%e5%ba%a6-%e6%97%b6%e9%97%b4%e8%84%89%e5%86%b2%e6%8e%a7%e5%88%b6" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="PCM 的 SET、RESET 与 READ 脉冲曲线"
+    src="./img/pcm-operations.png"
+    ><figcaption>课程课件：PRAM 蘑菇头结构及 Reset / Set / Read 三种操作的温度-时间曲线</figcaption></figure>
+<ul>
+<li><strong>SET（写 <code>1</code>，结晶）</strong>：施加<strong>中等电流（$> I_{cryst}$）+ 较长脉冲（$100\text{ ns} \sim 10\ \mu\text{s}$）</strong>，使 GST 温度高于结晶温度 $T_{cryst}$ 但低于熔点 $T_{melt}$，留出足够时间让原子重排为有序晶态。</li>
+<li><strong>RESET（写 <code>0</code>，非晶化）</strong>：施加<strong>大电流（$> I_{melt}$）+ 极短脉冲（$< 50\text{ ns}$）+ 快速淬火（fast quenching）</strong>，先将活性区加热超过熔点 $T_{melt}$ 熔化，再迅速撤流降温，原子来不及结晶即被冻结在无序非晶态。</li>
+<li><strong>READ（读）</strong>：施加很小的电偏置，温度远低于 $T_{cryst}$，在不改变材料相态的前提下测量电阻。</li>
+</ul>
+<hr>
+
+<h2 class="relative group">四、NVM #2：阵列级组织——从单个单元到存储芯片
+    <div id="四nvm-2阵列级组织从单个单元到存储芯片" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%9b%9bnvm-2%e9%98%b5%e5%88%97%e7%ba%a7%e7%bb%84%e7%bb%87%e4%bb%8e%e5%8d%95%e4%b8%aa%e5%8d%95%e5%85%83%e5%88%b0%e5%ad%98%e5%82%a8%e8%8a%af%e7%89%87" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>单个存储单元必须组织成二维阵列（Memory Cell Array），才能实现高密度存储与按址访问。</p>
+
+<h3 class="relative group">4.1 Flash 阵列操控的四种电压
+    <div id="41-flash-阵列操控的四种电压" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#41-flash-%e9%98%b5%e5%88%97%e6%93%8d%e6%8e%a7%e7%9a%84%e5%9b%9b%e7%a7%8d%e7%94%b5%e5%8e%8b" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>要开关晶体管或改变其浮栅状态，主要涉及 4 路电压：</p>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash 阵列操控的四种电压"
+    src="./img/flash-array-voltages.png"
+    ><figcaption>课程课件：Flash 单元操控所需的四种电压及 Wordline / Bitline 连接位置</figcaption></figure>
+<ol>
+<li><strong>源极接地电压（Ground voltage）</strong>：调节器件各端之间的电势差。</li>
+<li><strong>衬底电压（Substrate voltage, $-$）</strong>：保护衬底，防止正常操作时电子意外离开衬底（擦除时则加正高压）。</li>
+<li><strong>栅极电压（Gate voltage, $+$）$\rightarrow$ 字线 Wordline (WL)</strong>：用于在衬底表面感应出导电沟道。</li>
+<li><strong>漏极电压（Drain voltage, $+$）$\rightarrow$ 位线 Bitline (BL)</strong>：驱动电子经由沟道流动。</li>
+</ol>
+
+<h3 class="relative group">4.2 NAND Flash vs. NOR Flash
+    <div id="42-nand-flash-vs-nor-flash" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#42-nand-flash-vs-nor-flash" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>NAND 与 NOR 的根本架构区别在于**位线共享方式（Bitline Sharing）**与单元连接拓扑：</p>
+<ul>
+<li><strong>NOR Flash</strong>：每个单元<strong>并联</strong>在 Bitline 与 Source line 之间，每个单元都需要独立的位线接触孔，可独立随机寻址。</li>
+<li><strong>NAND Flash</strong>：多个单元<strong>串联</strong>组成一条 NAND String，整条串共享同一对位线/源线接触孔，大幅压缩了单元面积。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="NOR Flash 位线连接拓扑"
+    src="./img/nor-flash-array.png"
+    ><figcaption>课程课件（第 64 页）：NOR Flash 中各存储单元并联，各自独立连接 Bitline 与地</figcaption></figure>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="NAND Flash 位线共享串联拓扑"
+    src="./img/nand-vs-nor-bitline.png"
+    ><figcaption>课程课件（第 65 页）：NAND Flash 中多个存储单元串联共享同一条 Bitline</figcaption></figure>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="tip">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M112.1 454.3c0 6.297 1.816 12.44 5.284 17.69l17.14 25.69c5.25 7.875 17.17 14.28 26.64 14.28h61.67c9.438 0 21.36-6.401 26.61-14.28l17.08-25.68c2.938-4.438 5.348-12.37 5.348-17.7L272 415.1h-160L112.1 454.3zM191.4 .0132C89.44 .3257 16 82.97 16 175.1c0 44.38 16.44 84.84 43.56 115.8c16.53 18.84 42.34 58.23 52.22 91.45c.0313 .25 .0938 .5166 .125 .7823h160.2c.0313-.2656 .0938-.5166 .125-.7823c9.875-33.22 35.69-72.61 52.22-91.45C351.6 260.8 368 220.4 368 175.1C368 78.61 288.9-.2837 191.4 .0132zM192 96.01c-44.13 0-80 35.89-80 79.1C112 184.8 104.8 192 96 192S80 184.8 80 176c0-61.76 50.25-111.1 112-111.1c8.844 0 16 7.159 16 16S200.8 96.01 192 96.01z"/></svg>
+</span></div>
+        <div class="grow">
+          ⭐ 串联结构与 $V_{pass}$ 的配合
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>结合上面第 65 页的 NAND 串联拓扑就能直观理解 <strong>$V_{pass}$ 的用途</strong>：因为同一串上的多个 Flash 单元首尾串联，如果要读取中间某一个单元，就必须给它<strong>两侧所有未选中的单元施加 $V_{pass}$</strong>（约 $4.5 \sim 5\text{ V}$），把它们全部强制导通“pass 掉”，从而只测出中间目标单元的导通状态（也正因为每次读都要给未选中单元加 $V_{pass}$，才埋下了后文 <strong>Read Disturbance</strong> 的隐患）。</p></div></div><p><figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="NAND Flash 与 NOR Flash 架构对比"
+    src="./img/nand-vs-nor.png"
+    ><figcaption>课程课件：NOR Flash 与 NAND Flash 的 SEM 图与性能特性对比</figcaption></figure>
+【牺牲读写速度，来换取容量，因为bitlines变少了】</p>
+<table>
+	<thead>
+			<tr>
+					<th>维度</th>
+					<th>NOR Flash</th>
+					<th>NAND Flash</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>连接方式</strong></td>
+					<td>单元并联，独立接位线</td>
+					<td>单元串联，共享位线</td>
+			</tr>
+			<tr>
+					<td><strong>单元面积与密度</strong></td>
+					<td>单元较大（相同面积约 128 Mbits / 16 MB）</td>
+					<td>单元极小，<strong>密度比 NOR 高 244%</strong>（相同面积约 256 Mbits / 32 MB）</td>
+			</tr>
+			<tr>
+					<td><strong>读延迟</strong></td>
+					<td>快（$0.1 \sim 1\ \mu\text{s}$）</td>
+					<td>较慢（$1 \sim 10\ \mu\text{s}$）</td>
+			</tr>
+			<tr>
+					<td><strong>写延迟</strong></td>
+					<td>较慢（$10 \sim 100\ \mu\text{s}$）</td>
+					<td>慢（$100 \sim 1000\ \mu\text{s}$）</td>
+			</tr>
+			<tr>
+					<td><strong>耐久度（Endurance）</strong></td>
+					<td>约高出 <strong>10 倍</strong></td>
+					<td>相对较低</td>
+			</tr>
+			<tr>
+					<td><strong>典型用途</strong></td>
+					<td><strong>代码存储（Code）</strong>，适合引导程序/嵌入式就地执行</td>
+					<td><strong>大容量数据存储（Data）</strong>，如 SSD、U 盘、手机闪存</td>
+			</tr>
+	</tbody>
+</table>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="note">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM256 128c17.67 0 32 14.33 32 32c0 17.67-14.33 32-32 32S224 177.7 224 160C224 142.3 238.3 128 256 128zM296 384h-80C202.8 384 192 373.3 192 360s10.75-24 24-24h16v-64H224c-13.25 0-24-10.75-24-24S210.8 224 224 224h32c13.25 0 24 10.75 24 24v88h16c13.25 0 24 10.75 24 24S309.3 384 296 384z"/></svg>
+</span></div>
+        <div class="grow">
+          课堂补充：为什么 NOR 存代码、NAND 存数据？
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><ul>
+<li><strong>NOR Flash（存放 Bootstrap / 启动引导代码）</strong>：系统刚上电时，<strong>内存控制器（MC）尚未与 DRAM 完成初始化和握手</strong>，主存此时还不可用。NOR Flash 支持快速随机读取与就地执行（XIP），因此把 **Bootstrap（引导程序 / BIOS）**放在 NOR Flash 中，让 CPU 上电后可直接取指执行，完成对 DRAM 和外设的初始化。</li>
+<li><strong>NAND Flash（位于 DRAM 之下的大容量外存与页交换）</strong>：NAND 串联结构不适合细粒度随机执行，通常以<strong>较大的数据块/页粒度（如 4 KiB）<strong>批量搬运数据，但密度极高、成本低。因此常放在存储层次中 <strong>DRAM 的下一层</strong>，在主存与外存之间按页进行数据加载与</strong>页面交换（Swap / Paging）</strong>。</li>
+</ul></div></div>
+<h3 class="relative group">4.3 PCM 存储阵列与访问架构
+    <div id="43-pcm-存储阵列与访问架构" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#43-pcm-%e5%ad%98%e5%82%a8%e9%98%b5%e5%88%97%e4%b8%8e%e8%ae%bf%e9%97%ae%e6%9e%b6%e6%9e%84" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>PCM 单元同样组织成二维阵列（典型为 <strong>1T1R</strong> 结构：每个 PCM 单元串联一个 MOS 选通晶体管，Gate 接 Wordline，单元另一端接 Bitline）。</p>
+<p>以课件展示的 <strong>LPDDR2-NVM（PRAM 模块）<strong>为例，为了复用引脚较少的 LPDDR2 内存总线并兼容类 DRAM 的访问方式，它采用了</strong>三阶段寻址（Three-Phase Addressing）</strong>：</p>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="PRAM 阵列模块与三阶段寻址架构"
+    src="./img/pcm-array.png"
+    ><figcaption>课程课件：PRAM 模块接口与 Pre-active / Activate / Read-Write 三阶段寻址</figcaption></figure>
+
+<h4 class="relative group">先认清图中的关键部件（以中间虚线为界）
+    <div id="先认清图中的关键部件以中间虚线为界" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%85%88%e8%ae%a4%e6%b8%85%e5%9b%be%e4%b8%ad%e7%9a%84%e5%85%b3%e9%94%ae%e9%83%a8%e4%bb%b6%e4%bb%a5%e4%b8%ad%e9%97%b4%e8%99%9a%e7%ba%bf%e4%b8%ba%e7%95%8c" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<table>
+	<thead>
+			<tr>
+					<th>区域</th>
+					<th>部件</th>
+					<th>全称与作用</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>左侧（接口与缓冲）</strong></td>
+					<td><strong>LPDDR2</strong></td>
+					<td>对外的低功耗内存总线接口（引脚位宽有限）</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td><strong>BA[1:0]</strong></td>
+					<td>2-bit 的 Bank Address，用来从 4 组缓冲（<code>0~3</code>）中选中当前要用的那一组</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td><strong>RAB 0</strong>（共 4 个）</td>
+					<td><strong>Row Address Buffer</strong>（行地址缓冲），用来暂存第一阶段先发过来的<strong>高位地址（Upper Addr）</strong></td>
+			</tr>
+			<tr>
+					<td></td>
+					<td><strong>RDB 0</strong>（共 4 个）</td>
+					<td><strong>Row Data Buffer</strong>（行数据缓冲，每个宽 <strong>256-bit</strong>），相当于 DRAM 的 Row Buffer，用来暂存刚读出或待写入的数据</td>
+			</tr>
+			<tr>
+					<td><strong>右侧（PCM 阵列）</strong></td>
+					<td><strong>Decoder</strong></td>
+					<td>行译码器，把 <code>Upper Addr</code> 和 <code>Lower Addr</code> 拼成完整行地址，定位具体分区与字线</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td><strong>Partition 0–15</strong></td>
+					<td>存储阵列切分为 16 个分区，分为 <strong>Even（偶）</strong> 与 <strong>Odd（奇）</strong> 两列，每侧 <strong>128 IO</strong>（合起来正好 <strong>256-bit</strong>，对应一个 RDB 的宽度）</td>
+			</tr>
+			<tr>
+					<td></td>
+					<td><strong>SA / WD</strong></td>
+					<td><strong>Sense Amplifier（感应放大器） / Write Driver（写驱动器）</strong>，负责把 PCM 单元电阻态读成 0/1，或施加 SET/RESET 电流脉冲写入阵列</td>
+			</tr>
+	</tbody>
+</table>
+
+<h4 class="relative group">按时间顺序走一遍三阶段流程
+    <div id="按时间顺序走一遍三阶段流程" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e6%8c%89%e6%97%b6%e9%97%b4%e9%a1%ba%e5%ba%8f%e8%b5%b0%e4%b8%80%e9%81%8d%e4%b8%89%e9%98%b6%e6%ae%b5%e6%b5%81%e7%a8%8b" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<ol>
+<li><strong>1st Phase: Pre-active（预激活——先存高位地址）</strong>
+<ul>
+<li>因为 LPDDR2 总线一次传不完完整的 PCM 行地址，主机先把**高位行地址（Upper Addr）**发过来，并用 <code>BA[1:0]</code> 选定一个槽位，暂存到对应的 <strong>RAB</strong>（如 <code>RAB 0</code>）中。此时右侧阵列还未被激活。</li>
+</ul>
+</li>
+<li><strong>2nd Phase: Activate（激活——拼出完整地址，把数据搬进 RDB）</strong>
+<ul>
+<li>主机再发来**低位行地址（Lower Addr）**与相同的 <code>BA[1:0]</code>。</li>
+<li><code>Decoder</code> 同时拿到 <code>RAB 0</code> 里的 <code>Upper Addr</code> 和刚到达的 <code>Lower Addr</code>，拼出完整地址并激活目标分区（如图中涂黑的 <code>Partition 13</code>）。</li>
+<li><code>SA/WD</code> 从阵列读出 <strong>256-bit</strong> 数据，经由多路选择器装入对应的 <strong>RDB</strong>（如 <code>RDB 0</code>）。</li>
+</ul>
+</li>
+<li><strong>3rd Phase: Read/Write（读写——直接高速访问 RDB）</strong>
+<ul>
+<li>数据已在 <code>RDB 0</code>（高速缓冲）中，主机直接通过 <code>LPDDR2</code> 接口对 <code>RDB 0</code> 读写（类似 DRAM 的 Row Buffer Hit）。若是写操作，数据先写入 RDB，再由 <code>WD</code> 写回 PCM 阵列。</li>
+</ul>
+</li>
+</ol>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="tip">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M112.1 454.3c0 6.297 1.816 12.44 5.284 17.69l17.14 25.69c5.25 7.875 17.17 14.28 26.64 14.28h61.67c9.438 0 21.36-6.401 26.61-14.28l17.08-25.68c2.938-4.438 5.348-12.37 5.348-17.7L272 415.1h-160L112.1 454.3zM191.4 .0132C89.44 .3257 16 82.97 16 175.1c0 44.38 16.44 84.84 43.56 115.8c16.53 18.84 42.34 58.23 52.22 91.45c.0313 .25 .0938 .5166 .125 .7823h160.2c.0313-.2656 .0938-.5166 .125-.7823c9.875-33.22 35.69-72.61 52.22-91.45C351.6 260.8 368 220.4 368 175.1C368 78.61 288.9-.2837 191.4 .0132zM192 96.01c-44.13 0-80 35.89-80 79.1C112 184.8 104.8 192 96 192S80 184.8 80 176c0-61.76 50.25-111.1 112-111.1c8.844 0 16 7.159 16 16S200.8 96.01 192 96.01z"/></svg>
+</span></div>
+        <div class="grow">
+          ⭐ 对比第 7 讲的 DRAM：为什么这里多了 Pre-active，且 RDB 这么小？
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><ol>
+<li><strong>为什么是三阶段而不是 DRAM 的两阶段（ACT → R/W）？</strong> 为了复用窄引脚的 LPDDR2 接口，长行地址一次发不完，必须拆成 <code>Pre-active</code>（发高位存进 RAB）+ <code>Activate</code>（发低位拼接译码）。</li>
+<li><strong>为什么 RDB 只有 256-bit（32 B），不像 DRAM Row Buffer 动辄几 KB？</strong> PCM 的写电流与功耗远高于 DRAM，且不需要像 DRAM 那样一整行破坏性读出再全行回写，因此一次只激活较小粒度（256-bit），并通过 4 组 <code>RAB/RDB</code>（<code>BA[1:0]</code>）来并行缓存不同行的数据。</li>
+</ol></div></div><hr>
+
+<h2 class="relative group">五、NVM #3：大容量扩展——MLC 机制与系统级挑战
+    <div id="五nvm-3大容量扩展mlc-机制与系统级挑战" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e4%ba%94nvm-3%e5%a4%a7%e5%ae%b9%e9%87%8f%e6%89%a9%e5%b1%95mlc-%e6%9c%ba%e5%88%b6%e4%b8%8e%e7%b3%bb%e7%bb%9f%e7%ba%a7%e6%8c%91%e6%88%98" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>要在相同芯片面积内获得更大容量，核心思路是在单个存储单元内存储多个比特，即 <strong>多阶单元（Multi-Level Cell, MLC）</strong>：</p>
+<ul>
+<li><strong>SLC（Single-Level Cell）</strong>：1 bit/cell（2 个状态）</li>
+<li><strong>MLC（Multi-Level Cell）</strong>：2 bits/cell（4 个状态，划分为 <strong>LSB</strong> 与 <strong>MSB</strong>）</li>
+<li><strong>TLC（Triple-Level Cell）</strong>：3 bits/cell（8 个状态，划分为 <strong>LSB</strong>、<strong>CSB</strong>、<strong>MSB</strong>）</li>
+</ul>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="note">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM256 128c17.67 0 32 14.33 32 32c0 17.67-14.33 32-32 32S224 177.7 224 160C224 142.3 238.3 128 256 128zM296 384h-80C202.8 384 192 373.3 192 360s10.75-24 24-24h16v-64H224c-13.25 0-24-10.75-24-24S210.8 224 224 224h32c13.25 0 24 10.75 24 24v88h16c13.25 0 24 10.75 24 24S309.3 384 296 384z"/></svg>
+</span></div>
+        <div class="grow">
+          课堂补充：MLC 中的格雷码（Gray Code）编码
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>在 MLC 的 4 个连续物理状态（按电荷量或电阻从小到大排列）中，最容易发生的是<strong>相邻两个状态越过判决边界的误判</strong>（例如电荷轻微泄漏或电阻漂移）：</p>
+<ul>
+<li><strong>普通编码的问题</strong>：如果按 <code>00 → 10 → 01 → 11</code>（或自然二进制 <code>00 → 01 → 10 → 11</code>）依次映射，中间相邻的两个状态（<code>10</code> 与 <code>01</code>）之间<strong>同时翻转了 2 个 bit</strong>。一旦发生相邻态误判，单个单元就会直接产生 <strong>2-bit 错误</strong>，显著增加误码率（BER）与 ECC 纠错开销。</li>
+<li><strong>格雷码方案</strong>：实际 MLC 普遍采用<strong>格雷码</strong>映射（例如 <code>00 → 01 → 11 → 10</code> 或 <code>11 → 10 → 00 → 01</code>），保证<strong>任意两个物理相邻的状态之间仅有 1 个 bit 不同</strong>。这样即使发生相邻态漂移误判，最多也只会导致 <strong>1-bit 错误</strong>，大幅提升可靠性。</li>
+</ul></div></div>
+<h3 class="relative group">5.1 Flash MLC：ISPP 与固有延迟波动
+    <div id="51-flash-mlcispp-与固有延迟波动" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#51-flash-mlcispp-%e4%b8%8e%e5%9b%ba%e6%9c%89%e5%bb%b6%e8%bf%9f%e6%b3%a2%e5%8a%a8" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+
+<h4 class="relative group">原理与 ISPP（Incremental Step Pulse Programming）
+    <div id="原理与-isppincremental-step-pulse-programming" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%8e%9f%e7%90%86%e4%b8%8e-isppincremental-step-pulse-programming" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>MLC/TLC Flash 通过更精细地控制浮栅内的电子数量，将电阻/电流区间划分为 4 个或 8 个等级。由于一次高压脉冲难以精确注入指定数量的电子，必须采用 <strong>ISPP（增量步进脉冲编程）</strong>，即 <strong>Program &amp; Verify（编程-校验）</strong> 循环：</p>
+<ul>
+<li>假设目标是在浮栅内注入 16 个电子：先施加一个步进电压脉冲 $V_{cg} = \Delta V$，再读取校验（剩余 12 个）；继续施加递增脉冲并校验（剩余 8 个、4 个……），直至电子数量落入目标窗口。</li>
+<li><strong>ISPP 的直接推论</strong>：
+<ul>
+<li>同一芯片内，不同目标状态所需的编程-校验步数不同，导致<strong>不同页（LSB / CSB / MSB）的编程延迟存在本质差异</strong>。</li>
+<li>横向比较不同阶数时，单单元存储的比特越多（状态划分越密、每个状态的电压窗口越窄），单步脉冲步进 $\Delta V$ 就必须越小以防“冲过头”，因此写入所需的 ISPP 脉冲次数（写入步数）必然满足 <strong>$\text{TLC} > \text{MLC} > \text{SLC}$</strong>，对应的写入延迟也随之升高（<strong>$\text{TLC} > \text{MLC} > \text{SLC}$</strong>）。</li>
+</ul>
+</li>
+</ul>
+
+<h4 class="relative group">挑战：固有延迟波动（Intrinsic Latency Variation）
+    <div id="挑战固有延迟波动intrinsic-latency-variation" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e6%8c%91%e6%88%98%e5%9b%ba%e6%9c%89%e5%bb%b6%e8%bf%9f%e6%b3%a2%e5%8a%a8intrinsic-latency-variation" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>NAND Flash 的读写延迟会随物理页类型（LSB / CSB / MSB）剧烈波动。以课件中 TLC NAND 的实测数据为例：</p>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash MLC 固有延迟波动"
+    src="./img/flash-mlc-latency.png"
+    ><figcaption>课程课件：NAND Flash 不同物理页（LSB / CSB / MSB）的写延迟热力图及与 15K RPM HDD 的对比</figcaption></figure>
+<table>
+	<thead>
+			<tr>
+					<th>页类型 / 对比设备</th>
+					<th>平均写延迟（Write Avg）</th>
+					<th>最大写延迟（Write Max）</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>TLC LSB 页</strong></td>
+					<td>$0.54\text{ ms}$</td>
+					<td>$0.67\text{ ms}$</td>
+			</tr>
+			<tr>
+					<td><strong>TLC CSB 页</strong></td>
+					<td>$2.122\text{ ms}$</td>
+					<td>$3.027\text{ ms}$</td>
+			</tr>
+			<tr>
+					<td><strong>TLC MSB 页</strong></td>
+					<td><strong>$4.814\text{ ms}$</strong></td>
+					<td><strong>$7.116\text{ ms}$</strong></td>
+			</tr>
+			<tr>
+					<td><strong>Server HDD（15K RPM）</strong></td>
+					<td>$2.0\text{ ms}$</td>
+					<td>$4.2\text{ ms}$</td>
+			</tr>
+	</tbody>
+</table>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="warning">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M506.3 417l-213.3-364c-16.33-28-57.54-28-73.98 0l-213.2 364C-10.59 444.9 9.849 480 42.74 480h426.6C502.1 480 522.6 445 506.3 417zM232 168c0-13.25 10.75-24 24-24S280 154.8 280 168v128c0 13.25-10.75 24-23.1 24S232 309.3 232 296V168zM256 416c-17.36 0-31.44-14.08-31.44-31.44c0-17.36 14.07-31.44 31.44-31.44s31.44 14.08 31.44 31.44C287.4 401.9 273.4 416 256 416z"/></svg>
+</span></div>
+        <div class="grow">
+          关键洞察
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>TLC NAND 的 <strong>MSB 页写性能甚至劣于高性能企业级机械硬盘（15K RPM HDD）</strong>！在 MLC 热力图中也能看到，MSB 页（约 $5000\ \mu\text{s}$）与 LSB 页（约 $440\ \mu\text{s}$）在块内交替分布，延迟相差超过 10 倍。</p></div></div><p><strong>课堂补充（为什么市面上 SSD 标称的写延迟只有几微秒？）：</strong> 真实闪存颗粒的写延迟其实是亚毫秒到数毫秒量级，而很多厂商在规格书中把 SSD 写延迟标成<strong>几微秒</strong>，是因为 SSD 内部集成了一小块高速 <strong>SRAM（或片上/片外缓存）</strong>——写请求先落入这块高速 SRAM 缓冲就直接返回完成，<strong>并没有直接等待数据写入慢速的 NAND 闪存颗粒</strong>。一旦持续大流量写入把缓冲写满，真实的颗粒写入延迟就会暴露出来（俗称“缓外掉速”）。</p>
+
+<h4 class="relative group">随擦写周期（PE Cycle）与页类型变化的特征
+    <div id="随擦写周期pe-cycle与页类型变化的特征" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e9%9a%8f%e6%93%a6%e5%86%99%e5%91%a8%e6%9c%9fpe-cycle%e4%b8%8e%e9%a1%b5%e7%b1%bb%e5%9e%8b%e5%8f%98%e5%8c%96%e7%9a%84%e7%89%b9%e5%be%81" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>结合课件中的实测曲线，随着 PE Cycle（0 → 4000）增长，TLC Flash 呈现出多维度的非对称特性：</p>
+<ul>
+<li><strong>读延迟（Read Latency）</strong>：$\text{MSB} > \text{Avg} > \text{CSB} > \text{LSB}$（约 $55 \sim 110\ \mu\text{s}$），随 PE Cycle 基本保持稳定。</li>
+<li><strong>写延迟（Write Latency）</strong>：$\text{MSB} > \text{Avg} > \text{CSB} > \text{LSB}$（约 $500 \sim 4800\ \mu\text{s}$），随 PE Cycle 增加反而略微下降（氧化层老化使隧穿更容易）。</li>
+<li><strong>擦除延迟（Erase Latency）</strong>：不仅在 SSD 层面，<strong>在底层 NAND 闪存颗粒的物理结构上，Erase 本身就是以整个 Block（块，包含数十至上百个 Page）为单位执行的</strong>（因为块内所有单元共享同一块硅衬底，擦除时必须对整块衬底施加高压，详见后文 6.2 节），而读/写是以单个 Page 为单位。因此擦除一次要操作并校验整块数据，延迟普遍高于单页写入，且随 PE Cycle 增加（氧化层电荷陷阱积累、擦除变难）显著上升，从约 $2000\ \mu\text{s}$ 飙升至 $7000\ \mu\text{s}$。</li>
+<li><strong>功耗（Power Consumption）</strong>：$\text{写 MSB} > \text{写 CSB} > \text{擦除} > \text{写 LSB} > \text{读操作} > \text{待机}$。</li>
+<li><strong>误码率（BER）</strong>：随 PE Cycle 持续攀升，且各页差异显著（$\text{CSB} > \text{MSB} > \text{LSB}$）。</li>
+</ul>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="tip">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M112.1 454.3c0 6.297 1.816 12.44 5.284 17.69l17.14 25.69c5.25 7.875 17.17 14.28 26.64 14.28h61.67c9.438 0 21.36-6.401 26.61-14.28l17.08-25.68c2.938-4.438 5.348-12.37 5.348-17.7L272 415.1h-160L112.1 454.3zM191.4 .0132C89.44 .3257 16 82.97 16 175.1c0 44.38 16.44 84.84 43.56 115.8c16.53 18.84 42.34 58.23 52.22 91.45c.0313 .25 .0938 .5166 .125 .7823h160.2c.0313-.2656 .0938-.5166 .125-.7823c9.875-33.22 35.69-72.61 52.22-91.45C351.6 260.8 368 220.4 368 175.1C368 78.61 288.9-.2837 191.4 .0132zM192 96.01c-44.13 0-80 35.89-80 79.1C112 184.8 104.8 192 96 192S80 184.8 80 176c0-61.76 50.25-111.1 112-111.1c8.844 0 16 7.159 16 16S200.8 96.01 192 96.01z"/></svg>
+</span></div>
+        <div class="grow">
+          体系结构思考（Stimulate Imagination）
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>既然不同页的延迟、功耗和误码率天然不同，而上层应用（文件系统元数据、数据库、网络缓存、图像多媒体）对响应时间、功耗与可靠性的需求也各不相同：</p>
+<ul>
+<li>能否将<strong>延迟敏感/关键数据</strong>优先映射到低延迟、低 BER 的 <strong>LSB 页</strong>？</li>
+<li>能否利用页间功耗差异设计**功耗感知（Power-Optimized）**的闪存调度策略？</li>
+<li>能否利用图像等容错数据与精确数据表对可靠性需求的差异，进行<strong>近似存储 / 分级纠错</strong>？</li>
+</ul></div></div><hr>
+
+<h3 class="relative group">5.2 PCM MLC：电阻漂移（Resistance Drift）
+    <div id="52-pcm-mlc电阻漂移resistance-drift" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#52-pcm-mlc%e7%94%b5%e9%98%bb%e6%bc%82%e7%a7%bbresistance-drift" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+
+<h4 class="relative group">原理与编程
+    <div id="原理与编程" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%8e%9f%e7%90%86%e4%b8%8e%e7%bc%96%e7%a8%8b" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>PCM 同样可以通过控制活性区域中**结晶化的比例（Amount of Crystallization）**实现 2-bit MLC（如 <code>'00'</code>, <code>'01'</code>, <code>'10'</code>, <code>'11'</code> 四个阻态），并同样采用 <strong>ISPP</strong> 编程策略：先发一个 $V_{Reset}$ 脉冲将单元完全重置，再交替施加递增的 $V_{set,0}, V_{verify}, V_{set,1}, V_{verify}, \dots$ 直至命中目标阻态。</p>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="PCM MLC 的 ISPP 脉冲编程"
+    src="./img/pcm-mlc-ispp.png"
+    ><figcaption>课程课件：MLC PCM 通过 Reset 脉冲与递增 Set-Verify 脉冲实现多阻态写入</figcaption></figure>
+
+<h4 class="relative group">挑战：电阻漂移（Resistance Drift）与刷新
+    <div id="挑战电阻漂移resistance-drift与刷新" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e6%8c%91%e6%88%98%e7%94%b5%e9%98%bb%e6%bc%82%e7%a7%bbresistance-drift%e4%b8%8e%e5%88%b7%e6%96%b0" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<ul>
+<li><strong>现象</strong>：晶化写入后，PCM 单元的电阻会随时间推移<strong>自发逐渐增大</strong>，且各状态电阻分布变宽（<strong>Drift &amp; Broadening</strong>），导致相邻逻辑态（尤其是中间态）相互重叠，引发读错误。</li>
+<li><strong>物理成因</strong>：相变过程中伴随体积膨胀产生内部应力（stress）；随着时间推移，这些应力逐渐释放，促使部分晶态区域发生轻微<strong>非晶化（amorphization）</strong>，导致电阻升高。</li>
+<li><strong>解决方案</strong>：借鉴 DRAM 的思路，周期性地对单元执行<strong>刷新（Refresh）与重写</strong>，在电阻漂移越过判决边界之前将其拉回初始阻态。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="PCM MLC 电阻漂移与分布变宽"
+    src="./img/pcm-resistance-drift.png"
+    ><figcaption>课程课件：MLC PCM 写入后随时间发生的电阻漂移（Drift）与分布变宽（Broadening）</figcaption></figure>
+<div class="admonition relative overflow-hidden rounded-lg border-l-4 my-3 px-4 py-3 shadow-sm" data-type="note">
+      <div class="flex items-center gap-2 font-semibold text-inherit">
+        <div class="flex shrink-0 h-5 w-5 items-center justify-center text-lg"><span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM256 128c17.67 0 32 14.33 32 32c0 17.67-14.33 32-32 32S224 177.7 224 160C224 142.3 238.3 128 256 128zM296 384h-80C202.8 384 192 373.3 192 360s10.75-24 24-24h16v-64H224c-13.25 0-24-10.75-24-24S210.8 224 224 224h32c13.25 0 24 10.75 24 24v88h16c13.25 0 24 10.75 24 24S309.3 384 296 384z"/></svg>
+</span></div>
+        <div class="grow">
+          ⭐ 辨析：PCM 刷新 vs. DRAM 刷新
+        </div>
+      </div><div class="admonition-content mt-3 text-base leading-relaxed text-inherit"><p>两者虽然都叫“周期性刷新”，但目的与时间量级完全不同：</p>
+<ul>
+<li><strong>DRAM 刷新</strong>：源于电容漏电（易失性本质），刷新周期极短，典型约 <strong>64 ms（毫秒）</strong>，断电即丢失数据。</li>
+<li><strong>PCM（MLC）刷新</strong>：是为了对抗电阻漂移、保证多阻态<strong>长期可靠性</strong>，刷新周期极长（通常为<strong>数周甚至数月</strong>），并不改变其非易失特性。</li>
+</ul></div></div><hr>
+
+<h3 class="relative group">5.3 进阶主题：大容量内存的系统级挑战——Huge Page Table
+    <div id="53-进阶主题大容量内存的系统级挑战huge-page-table" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#53-%e8%bf%9b%e9%98%b6%e4%b8%bb%e9%a2%98%e5%a4%a7%e5%ae%b9%e9%87%8f%e5%86%85%e5%ad%98%e7%9a%84%e7%b3%bb%e7%bb%9f%e7%ba%a7%e6%8c%91%e6%88%98huge-page-table" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>当 NVM/SCM 将内存容量推向数十 GB 甚至 TB 级别时，操作系统传统的 <strong>4 KiB 分页</strong>会引发严重的<strong>页表膨胀</strong>与 <strong>TLB 覆盖率暴跌</strong>。</p>
+
+<h4 class="relative group">量化示例（17 GiB Oracle SGA，1000 个进程/连接，TLB 容量 1024 项）
+    <div id="量化示例17-gib-oracle-sga1000-个进程连接tlb-容量-1024-项" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e9%87%8f%e5%8c%96%e7%a4%ba%e4%be%8b17-gib-oracle-sga1000-%e4%b8%aa%e8%bf%9b%e7%a8%8b%e8%bf%9e%e6%8e%a5tlb-%e5%ae%b9%e9%87%8f-1024-%e9%a1%b9" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>在 <strong>4 KiB 标准页</strong>下：</p>
+<ul>
+<li>总页数：$\frac{17\text{ GiB}}{4\text{ KiB}} \approx 4.25 \times 10^6$ 页（约 425 万页）</li>
+<li>TLB 覆盖率：$\frac{1024}{4.25 \times 10^6} \times 100\% \approx \mathbf{0.024\%}$</li>
+<li>页表总占用（按每项 4 B、1000 个进程计）：$4.25 \times 10^6 \times 4\text{ B} \times 1000 \approx \mathbf{16\text{ GiB}}$</li>
+</ul>
+<blockquote><p>仅仅 17 GiB 的数据内存，竟然需要 <strong>16 GiB</strong> 的页表！如果扩展到 TB 级 NVM，传统分页完全不可行。</p>
+</blockquote>
+<h4 class="relative group">解决方案：Hugepage（大页）
+    <div id="解决方案hugepage大页" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e8%a7%a3%e5%86%b3%e6%96%b9%e6%a1%88hugepage%e5%a4%a7%e9%a1%b5" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<p>在 x86-64 的四级页表（<code>PGD 9b → PUD 9b → PMD 9b → PTE 9b → Page Offset 12b</code>）中，可以通过<strong>跳过低级页表</strong>将页内偏移扩大，从而原生支持大页：</p>
+<ul>
+<li><strong>2 MiB 大页</strong>：跳过最后一级页表（PTE），页内偏移扩展为 $9 + 12 = 21\text{ bits}$（$2^{21}\text{ B} = 2\text{ MiB}$）。</li>
+<li><strong>1 GiB 大页</strong>：再跳过一级（PMD + PTE），页内偏移扩展为 $9 + 9 + 12 = 30\text{ bits}$（$2^{30}\text{ B} = 1\text{ GiB}$）。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="x86-64 4KiB 与 2MiB 大页页表结构"
+    src="./img/hugepage-layout.png"
+    ><figcaption>课程课件：x86-64 四级页表中 4 KiB 页与 2 MiB Hugepage 的寻址方式对比</figcaption></figure>
+
+<h4 class="relative group">2 MiB Hugepage 收益对比（同一 17 GiB 示例）
+    <div id="2-mib-hugepage-收益对比同一-17-gib-示例" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#2-mib-hugepage-%e6%94%b6%e7%9b%8a%e5%af%b9%e6%af%94%e5%90%8c%e4%b8%80-17-gib-%e7%a4%ba%e4%be%8b" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<table>
+	<thead>
+			<tr>
+					<th>指标</th>
+					<th>4 KiB 标准页</th>
+					<th>2 MiB Hugepage</th>
+					<th>改善幅度</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>总页数</strong></td>
+					<td>$\sim 4.25\text{M}$ 页</td>
+					<td>$8704$ 页</td>
+					<td>减少 $512\times$</td>
+			</tr>
+			<tr>
+					<td><strong>TLB 覆盖率（1024 项）</strong></td>
+					<td>$0.024\%$</td>
+					<td><strong>$11.76\%$</strong></td>
+					<td>提升近 $500\times$</td>
+			</tr>
+			<tr>
+					<td><strong>页表总大小（1000 进程）</strong></td>
+					<td>$16\text{ GiB}$</td>
+					<td><strong>$33\text{ MiB}$</strong></td>
+					<td>缩小约 $512\times$</td>
+			</tr>
+	</tbody>
+</table>
+<hr>
+
+<h2 class="relative group">六、NVM #4：可靠性问题——“非易失”并非绝对不变
+    <div id="六nvm-4可靠性问题非易失并非绝对不变" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e5%85%adnvm-4%e5%8f%af%e9%9d%a0%e6%80%a7%e9%97%ae%e9%a2%98%e9%9d%9e%e6%98%93%e5%a4%b1%e5%b9%b6%e9%9d%9e%e7%bb%9d%e5%af%b9%e4%b8%8d%e5%8f%98" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>虽然 Flash 和 PCM 断电后能保留数据，但所存信息仍会因两类原因发生变化：</p>
+<ol>
+<li><strong>材料级错误（Material-level）</strong>：<strong>保持错误（Retention Error）</strong>——由自然热力学趋势引起。</li>
+<li><strong>阵列级错误（Array-level）</strong>：<strong>干扰错误（Disturbance Error）</strong>——由阵列中邻近单元的读写/编程操作引起。</li>
+</ol>
+
+<h3 class="relative group">6.1 材料级错误：Retention Error（保持错误）
+    <div id="61-材料级错误retention-error保持错误" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#61-%e6%9d%90%e6%96%99%e7%ba%a7%e9%94%99%e8%af%afretention-error%e4%bf%9d%e6%8c%81%e9%94%99%e8%af%af" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>自然界中物理系统总是自发从高能量向低能量、从有序向无序（高熵）演化（如同冰块自然融化成水）。</p>
+<ul>
+<li>
+<p><strong>Flash 的 Retention Error</strong>：</p>
+<ul>
+<li>大量电子被强行束缚在浮栅中属于高能量、低熵的不稳定态，电子泄漏出去才是更稳定的状态。</li>
+<li>随着使用时间与擦写次数增加，绝缘氧化层内会积累缺陷与电荷陷阱（trap），浮栅电子借助这些陷阱逃逸，称为<strong>陷阱辅助隧穿（Trap-Assisted Tunneling, TAT）</strong>。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Flash 保持错误与陷阱辅助隧穿"
+    src="./img/flash-retention-tat.png"
+    ><figcaption>课程课件：绝缘层中积累的电荷陷阱导致浮栅电子通过 TAT 泄漏</figcaption></figure>
+</li>
+<li>
+<p><strong>PCM 的 Retention Error</strong>：</p>
+<ul>
+<li>主要针对 <strong>RESET 态（非晶态）</strong>（SET 态的晶态在热力学上是稳定的）。</li>
+<li>在高温应力下（例如 $T = 190^\circ\text{C}$ 加速测试），非晶区内部会自发形成**晶核（Crystal Nuclei）**并逐步长大，非晶态向晶态退化，导致电阻持续下降；当电阻跌破阈值 $R_X$ 时，发生保持失效（Retention Failure）。</li>
+</ul>
+</li>
+</ul>
+
+<h3 class="relative group">6.2 阵列级错误：Disturbance Error 与 NAND 阵列操作
+    <div id="62-阵列级错误disturbance-error-与-nand-阵列操作" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#62-%e9%98%b5%e5%88%97%e7%ba%a7%e9%94%99%e8%af%afdisturbance-error-%e4%b8%8e-nand-%e9%98%b5%e5%88%97%e6%93%8d%e4%bd%9c" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<p>以典型 NAND Flash 块结构为例（<code>WL 0</code> ~ <code>WL 127</code>，<code>BL 0</code> ~ <code>BL 8191</code>，配串选择线 <code>SSL</code>、地选择线 <code>GSL</code> 和公共源极线 <code>CSL</code>）：</p>
+
+<h4 class="relative group">1. 阵列级读取（Array-level Read）与读干扰（Read Disturbance）
+    <div id="1-阵列级读取array-level-read与读干扰read-disturbance" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#1-%e9%98%b5%e5%88%97%e7%ba%a7%e8%af%bb%e5%8f%96array-level-read%e4%b8%8e%e8%af%bb%e5%b9%b2%e6%89%b0read-disturbance" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<ul>
+<li><strong>电压配置</strong>：
+<ul>
+<li>Bitline（漏极侧）施加 $1\text{ V}$；</li>
+<li>**目标字线（Target WL）**施加读参考电压 $0\text{ V}$；</li>
+<li>**所有未选中字线（Unselect WLs）**施加导通电压 $V_{pass} \approx 4.5\text{ V}$，使其沟道导通，从而只由目标 WL 上的单元决定整条串是否导通（擦除态已成沟道 $\rightarrow$ 导通读 <code>0</code>；编程态阻断 $\rightarrow$ 不导通读 <code>1</code>）。</li>
+</ul>
+</li>
+<li><strong>读干扰机理</strong>：虽然 $V_{pass} = 4.5\text{ V}$ 远低于 $20\text{ V}$ 编程高压，但频繁读取同一块内的其他页时，施加在未选中字线上的 $4.5\text{ V}$ 弱电场会不断累积，可能诱发少量电子隧穿注入未选中单元的浮栅，最终导致未选中页的数据翻转。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="NAND 阵列读干扰示意图"
+    src="./img/nand-read-disturbance.png"
+    ><figcaption>课程课件：读取目标字线时，未选中字线上的 4.5V Vpass 电压会诱发电子注入（Read Disturbance）</figcaption></figure>
+
+<h4 class="relative group">2. 阵列级编程（Array-level Program）与编程干扰（Program Interference）
+    <div id="2-阵列级编程array-level-program与编程干扰program-interference" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#2-%e9%98%b5%e5%88%97%e7%ba%a7%e7%bc%96%e7%a8%8barray-level-program%e4%b8%8e%e7%bc%96%e7%a8%8b%e5%b9%b2%e6%89%b0program-interference" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<ul>
+<li><strong>电压配置</strong>：
+<ul>
+<li><code>SSL</code> 接 $V_{cc}$，<code>GSL</code> 接 $0\text{ V}$，<code>CSL</code> 接 $V_{cc}$；</li>
+<li>**目标字线（Target WL）**施加编程高压 $V_{pgm} \approx 20\text{ V}$；</li>
+<li><strong>未选中字线</strong>施加 $V_{pass} \approx 10\text{ V}$；</li>
+<li>位线控制：需要编程为 <code>1</code> 的位线加 $0\text{ V}$（栅-沟道压差 $20\text{ V}$，触发 FN 隧穿）；需要保持 <code>0</code>（禁止编程）的位线加 $V_{cc}$（抑制隧穿）。</li>
+</ul>
+</li>
+<li><strong>编程干扰（WL-to-WL Interference）</strong>：对目标 WL 施加 $20\text{ V}$ 高压（以及未选中 WL 的 $10\text{ V}$）会通过字线间寄生电容耦合，干扰相邻字线单元的阈值电压。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="NAND 阵列 WL-to-WL 编程干扰"
+    src="./img/nand-program-interference.png"
+    ><figcaption>课程课件：对目标字线施加 20V 编程高压时，相邻字线受到寄生耦合干扰</figcaption></figure>
+<ul>
+<li><strong>解决方案：Page Scrambling（页交错编程顺序）</strong>：
+<ul>
+<li>不按物理顺序连续写完同一条 WL 的 LSB、CSB、MSB，而是按特定交错序列跨 WL、跨偶/奇页依次写入（先写首尾的 SLC-like 页，中间按交错顺序写入 TLC 的 LSB/CSB/MSB），从而打散并减轻相邻字线的耦合干扰。</li>
+</ul>
+</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="Page Scrambling 交错编程顺序"
+    src="./img/page-scrambling.png"
+    ><figcaption>课程课件：通过逻辑页地址交错映射（Page Scrambling）缓解相邻字线的编程干扰</figcaption></figure>
+
+<h4 class="relative group">3. 阵列级擦除（Array-level Erase）
+    <div id="3-阵列级擦除array-level-erase" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#3-%e9%98%b5%e5%88%97%e7%ba%a7%e6%93%a6%e9%99%a4array-level-erase" aria-label="Anchor">#</a>
+    </span>
+    
+</h4>
+<ul>
+<li><strong>为什么闪存物理上必须按 Block 擦除？</strong> 因为同一个 Block 内的所有字线单元都制作并共享在**同一块公共硅衬底（p-well）**上，无法只对其中某一条字线的衬底单独加高压。因此擦除以整个 Block 为最小单位：<code>SSL</code>、<code>GSL</code>、<code>CSL</code> 与所有 <code>BL</code> 均悬空（Float），所有字线 <code>WL 0</code> ~ <code>WL 127</code> 接地（$0\text{ V}$），在公共衬底统一施加约 $22\text{ V}$ 高压，一次性将整块内所有单元的浮栅电子拉回衬底（这也是 SSD 必须按块擦除、擦除延迟高于单页写入的物理根源）。</li>
+</ul>
+<figure><img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="NAND 阵列级块擦除电压配置"
+    src="./img/nand-array-erase.png"
+    ><figcaption>课程课件：阵列级块擦除——字线接地、控制线浮空、衬底施加 22V 高压</figcaption></figure>
+<hr>
+
+<h2 class="relative group">七、主流与新兴存储技术横向对比
+    <div id="七主流与新兴存储技术横向对比" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e4%b8%83%e4%b8%bb%e6%b5%81%e4%b8%8e%e6%96%b0%e5%85%b4%e5%ad%98%e5%82%a8%e6%8a%80%e6%9c%af%e6%a8%aa%e5%90%91%e5%af%b9%e6%af%94" aria-label="Anchor">#</a>
+    </span>
+    
+</h2>
+<p>下表汇总自课件引用的综述（H. Bahn, <em>Implications of NVM Based Storage on Memory Subsystem Management</em>, Applied Sciences, 2020）：</p>
+<table>
+	<thead>
+			<tr>
+					<th>指标</th>
+					<th>Memristor</th>
+					<th>STT-MRAM</th>
+					<th><strong>PCM</strong></th>
+					<th>DRAM</th>
+					<th><strong>Flash</strong></th>
+					<th>HDD</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><strong>成熟度（Maturity）</strong></td>
+					<td>Prototype</td>
+					<td>Prototype*</td>
+					<td><strong>Product</strong></td>
+					<td>Product</td>
+					<td><strong>Product</strong></td>
+					<td>Product</td>
+			</tr>
+			<tr>
+					<td><strong>读时间（Read time, ns）</strong></td>
+					<td>$< 10$</td>
+					<td>$10 \sim 30$</td>
+					<td><strong>$20 \sim 70$</strong></td>
+					<td>$10 \sim 50$</td>
+					<td>$25{,}000$</td>
+					<td>$5 \sim 8 \times 10^6$</td>
+			</tr>
+			<tr>
+					<td><strong>写时间（Write time, ns）</strong></td>
+					<td>$20 \sim 30$</td>
+					<td>$13 \sim 95$</td>
+					<td><strong>$50 \sim 500$</strong></td>
+					<td>$10 \sim 50$</td>
+					<td>$200{,}000$</td>
+					<td>$5 \sim 8 \times 10^6$</td>
+			</tr>
+			<tr>
+					<td><strong>单位面积（Chip area/bit, $F^2$）</strong></td>
+					<td>$4$</td>
+					<td>$14 \sim 64$</td>
+					<td><strong>$8 \sim 16$</strong></td>
+					<td>$6 \sim 8$</td>
+					<td>$4 \sim 8$</td>
+					<td>n/a</td>
+			</tr>
+			<tr>
+					<td><strong>单位能耗（Energy/bit, pJ）</strong></td>
+					<td>$0.1 \sim 3$</td>
+					<td>$0.1 \sim 1$</td>
+					<td><strong>$2 \sim 100$</strong></td>
+					<td>$2 \sim 4$</td>
+					<td>$10^1 \sim 10^4$</td>
+					<td>$10^6 \sim 10^7$</td>
+			</tr>
+			<tr>
+					<td><strong>数据保持（Retention）</strong></td>
+					<td>$> 10\text{ years}$</td>
+					<td>Weeks</td>
+					<td><strong>$< 10\text{ years}$</strong></td>
+					<td>$< \text{Second}$</td>
+					<td>$\sim 10\text{ years}$</td>
+					<td>$\sim 10\text{ years}$</td>
+			</tr>
+			<tr>
+					<td><strong>耐久度（Endurance, cycles）</strong></td>
+					<td>$\sim 10^{12}$</td>
+					<td>$10^{15}$</td>
+					<td><strong>$10^7 \sim 10^8$</strong></td>
+					<td>$> 10^{17}$</td>
+					<td>$10^3 \sim 10^6$</td>
+					<td>$10^{15}$?</td>
+			</tr>
+			<tr>
+					<td><strong>3D 堆叠能力（3D capability）</strong></td>
+					<td>Yes</td>
+					<td>No</td>
+					<td><strong>No</strong></td>
+					<td>No</td>
+					<td><strong>Yes</strong></td>
+					<td>n/a</td>
+			</tr>
+	</tbody>
+</table>
+<blockquote><p><em>注：课件特别说明，Memristor 与 STT-MRAM 尚未作为大规模成熟产品普及（虽有少量 STT-MRAM 商用产品但仍不够成熟）。</em></p>
+</blockquote>
+<h3 class="relative group">核心结论
+    <div id="核心结论" class="anchor"></div>
+    
+    <span
+        class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100 select-none">
+        <a class="text-primary-300 dark:text-neutral-700 !no-underline" href="#%e6%a0%b8%e5%bf%83%e7%bb%93%e8%ae%ba" aria-label="Anchor">#</a>
+    </span>
+    
+</h3>
+<ol>
+<li><strong>PCM 的定位优势</strong>：既具备类似 Flash 的<strong>非易失性</strong>，又拥有接近 DRAM 的<strong>纳秒级访问性能</strong>，是极具代表性的存储级内存（SCM）。</li>
+<li><strong>PCM 相对 DRAM 的短板</strong>：写延迟更高（$50 \sim 500\text{ ns}$ vs. $10 \sim 50\text{ ns}$）、写能耗更大（$2 \sim 100\text{ pJ}$ vs. $2 \sim 4\text{ pJ}$）、耐久度有限（$10^7 \sim 10^8$ vs. $> 10^{17}$）。</li>
+<li><strong>Flash 的不可替代性</strong>：凭借极小的单位面积（$4 \sim 8\ F^2$）、<strong>3D 堆叠能力</strong>（3D V-NAND）与 MLC/TLC 技术，在大容量非易失外存领域依然占据绝对主导地位。</li>
+</ol>
+
+          
+          
+          
+        </div>
+        
+        
+  <details class="mt-2 mb-5 overflow-hidden rounded-lg ms-0 ps-5">
+    
+  <summary
+    class="py-1 text-lg font-semibold cursor-pointer bg-primary-200 text-neutral-800 -ms-5 ps-5 dark:bg-primary-800 dark:text-neutral-100">
+    Computer Architecture::Notes -
+    This article is part of a series.
+  </summary>
+  
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/6-cache/">
+          Part 6:
+          计算机体系结构笔记6：Cache与存储层次
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/7-dram/">
+          Part 7:
+          计算机体系结构笔记7：DRAM组织与访问
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/7-lecture1/">
+          Part 7:
+          计算机体系结构笔记7：讲座分享1
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/8-multiprocessor/">
+          Part 8:
+          计算机体系结构笔记8：多处理器与缓存一致性
+        </a>
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        Part 9:
+        This Article
+      </div>
+    
+  
+    
+      <div
+        class="py-1 border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
+        <a href="/arch/study_notes/10-ssd/">
+          Part 10:
+          计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收
+        </a>
+      </div>
+    
+  
+
+
+  </details>
+
+
+        
+
+        
+
+      </div>
+
+      
+      
+        
+        
+          
+          
+        
+        
+        
+        <script
+          type="text/javascript"
+          src="/js/page.min.54b6f4371722649edbe871e431d8670d670878c22be8f36e229fe53cc9b786fe25a834def5e6de621f7a3e37b72bc8cd73839aa5ed907ed6cbd45cd3e1b0fa20.js"
+          integrity="sha512-VLb0NxciZJ7b6HHkMdhnDWcIeMIr6PNuIp/lPMm3hv4lqDTe9ebeYh96Pje3K8jNc4Oape2QftbL1FzT4bD6IA=="
+          data-oid="views_arch/study_notes/9-nvm/index.md"
+          data-oid-likes="likes_arch/study_notes/9-nvm/index.md"></script>
+      
+    </section>
+
+    
+    <footer class="pt-8 max-w-prose print:hidden">
+      
+  
+    
+    
+    
+    <div class="pt-8">
+      <hr class="border-dotted border-neutral-300 dark:border-neutral-600">
+      <div class="flex justify-between pt-3">
+        <span class="flex flex-col">
+          
+            <a
+              class="flex text-neutral-700 hover:text-primary-600 dark:text-neutral dark:hover:text-primary-400"
+              href="/arch/study_notes/8-multiprocessor/">
+              <span class="leading-6">
+                <span class="inline-block rtl:rotate-180">&larr;</span>&ensp;计算机体系结构笔记8：多处理器与缓存一致性
+              </span>
+            </a>
+            
+              <span class="ms-6 mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <time datetime="2026-11-12T00:00:00&#43;00:00">2026/11/12</time>
+              </span>
+            
+          
+        </span>
+        <span class="flex flex-col items-end">
+          
+            <a
+              class="flex text-right text-neutral-700 hover:text-primary-600 dark:text-neutral dark:hover:text-primary-400"
+              href="/arch/study_notes/10-ssd/">
+              <span class="leading-6">
+                计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收&ensp;<span class="inline-block rtl:rotate-180">&rarr;</span>
+              </span>
+            </a>
+            
+              <span class="me-6 mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <time datetime="2026-12-10T00:00:00&#43;00:00">2026/12/10</time>
+              </span>
+            
+          
+        </span>
+      </div>
+    </div>
+  
+
+
+      
+        
+          <div class="pt-3">
+            <hr class="border-dotted border-neutral-300 dark:border-neutral-600">
+            <div class="pt-3">
+              
+<script src="https://giscus.app/client.js"
+        data-repo="twj-ink/giscus-comments-system"
+        data-repo-id="R_kgDORs0KyA"
+        data-category="Announcements"
+        data-category-id="DIC_kwDORs0KyM4C46yg"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="light"
+        data-lang="zh-CN"
+        crossorigin="anonymous"
+        async>
+</script>
+
+<script>
+  (() => {
+    const themes = {
+      default: 'light',
+      blue: "https://twj-ink.github.io/css/giscus-blowfish-dark.css"
+    };
+    let useSunset = document.body.classList.contains('sunset-page');
+
+    const getActiveTheme = () => {
+      if (useSunset) return themes.default;
+      return document.documentElement.classList.contains('dark')
+        ? themes.blue
+        : themes.default;
+    };
+
+    const applyTheme = () => {
+      const frame = document.querySelector('iframe.giscus-frame');
+      if (!frame?.contentWindow) return false;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getActiveTheme() } } },
+        'https://giscus.app'
+      );
+      return true;
+    };
+
+    window.addEventListener('galeink:background-change', (event) => {
+      useSunset = Boolean(event.detail?.useVideo);
+      applyTheme();
+    });
+
+    const appearanceObserver = new MutationObserver(applyTheme);
+    appearanceObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
+    const bindFrame = () => {
+      const frame = document.querySelector('iframe.giscus-frame');
+      if (!frame) return false;
+      if (!frame.dataset.galeinkThemeBound) {
+        frame.dataset.galeinkThemeBound = 'true';
+        frame.addEventListener('load', applyTheme);
+      }
+      applyTheme();
+      return true;
+    };
+
+    if (!bindFrame()) {
+      const observer = new MutationObserver(() => {
+        if (!bindFrame()) return;
+        observer.disconnect();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  })();
+</script>
+
+            </div>
+          </div>
+        
+      
+    </footer>
+  </article>
+
+        
+
+
+  
+
+
+
+
+
+
+<div
+  id="scroll-to-top"
+  class="fixed bottom-6 end-6 z-50 transform translate-y-4 opacity-0 duration-200">
+  <a
+    href="#the-top"
+    class="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-neutral/50 text-xl text-neutral-700 hover:text-primary-600 dark:bg-neutral-800/50 dark:text-neutral dark:hover:text-primary-400"
+    aria-label="Scroll to top"
+    title="Scroll to top">
+    &uarr;
+  </a>
+</div>
+
+      </main><footer id="site-footer" class="py-10 print:hidden">
+  
+  
+    
+      
+      
+        
+          
+          
+      
+      
+      
+      <nav class="flex flex-row pb-4 text-base font-medium text-neutral-500 dark:text-neutral-400 ">
+        <ul class="flex list-none flex-col sm:flex-row">
+          
+            <li class=" flex mb-1 text-end sm:mb-0 sm:me-7 sm:last:me-0 ">
+              <a
+                class="decoration-primary-500 hover:underline hover:decoration-2 hover:underline-offset-2 flex items-center"
+                href="/tags/"
+                title="">
+                
+                Tags
+              </a>
+            </li>
+          
+            <li class=" flex mb-1 text-end sm:mb-0 sm:me-7 sm:last:me-0 ">
+              <a
+                class="decoration-primary-500 hover:underline hover:decoration-2 hover:underline-offset-2 flex items-center"
+                href="/categories/"
+                title="Categories">
+                
+                Categories
+              </a>
+            </li>
+          
+        </ul>
+      </nav>
+    
+  
+  <div class="flex items-center justify-between">
+    
+    
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+          Copy, <em>right?</em> :thinking_face:
+      </p>
+    
+
+    
+    
+      <p class="text-xs text-neutral-500 dark:text-neutral-400">
+        
+        
+        Powered by <a class="hover:underline hover:decoration-primary-400 hover:text-primary-500"
+          href="https://gohugo.io/" target="_blank" rel="noopener noreferrer">Hugo</a> &amp; <a class="hover:underline hover:decoration-primary-400 hover:text-primary-500"
+          href="https://blowfish.page/" target="_blank" rel="noopener noreferrer">Blowfish</a>
+      </p>
+    
+  </div>
+  
+    <script>
+      mediumZoom(document.querySelectorAll("img:not(.nozoom)"), {
+        margin: 24,
+        background: "rgba(0,0,0,0.5)",
+        scrollOffset: 0,
+      });
+    </script>
+  
+  
+  
+  <script
+    type="text/javascript"
+    src="/js/process.min.ee03488f19c93c2efb199e2e3014ea5f3cb2ce7d45154adb3399a158cac27ca52831db249ede5bb602700ef87eb02434139de0858af1818ab0fb4182472204a4.js"
+    integrity="sha512-7gNIjxnJPC77GZ4uMBTqXzyyzn1FFUrbM5mhWMrCfKUoMdsknt5btgJwDvh&#43;sCQ0E53ghYrxgYqw&#43;0GCRyIEpA=="></script>
+  
+  
+</footer>
+<div
+  id="search-wrapper"
+  class="invisible fixed inset-0 flex h-screen w-screen cursor-default flex-col bg-neutral-500/50 p-4 backdrop-blur-sm dark:bg-neutral-900/50 sm:p-6 md:p-[10vh] lg:p-[12vh] z-500"
+  data-url="https://twj-ink.github.io/">
+  <div
+    id="search-modal"
+    class="flex flex-col w-full max-w-3xl min-h-0 mx-auto border rounded-md shadow-lg top-20 border-neutral-200 bg-neutral dark:border-neutral-700 dark:bg-neutral-800">
+    <header class="relative z-10 flex items-center justify-between flex-none px-2">
+      <form class="flex items-center flex-auto min-w-0">
+        <div class="flex items-center justify-center w-8 h-8 text-neutral-400">
+          <span class="relative block icon"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="search" class="svg-inline--fa fa-search fa-w-16" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+</span>
+        </div>
+        <input
+          type="search"
+          id="search-query"
+          class="flex flex-auto h-12 mx-1 bg-transparent appearance-none focus:outline-dotted focus:outline-2 focus:outline-transparent"
+          placeholder="Search"
+          tabindex="0">
+      </form>
+      <button
+        id="close-search-button"
+        class="flex items-center justify-center w-8 h-8 text-neutral-700 hover:text-primary-600 dark:text-neutral dark:hover:text-primary-400"
+        title="Close (Esc)">
+        <span class="relative block icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path fill="currentColor" d="M310.6 361.4c12.5 12.5 12.5 32.75 0 45.25C304.4 412.9 296.2 416 288 416s-16.38-3.125-22.62-9.375L160 301.3L54.63 406.6C48.38 412.9 40.19 416 32 416S15.63 412.9 9.375 406.6c-12.5-12.5-12.5-32.75 0-45.25l105.4-105.4L9.375 150.6c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 210.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-105.4 105.4L310.6 361.4z"/></svg>
+</span>
+      </button>
+    </header>
+    <section class="flex-auto px-2 overflow-auto">
+      <ul id="search-results">
+        
+      </ul>
+    </section>
+  </div>
+</div>
+
+    </div>
+<style>
+  #music-player * { box-sizing: border-box; }
+  #music-player svg { display: block; }
+
+   
+  #music-player input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 999px; cursor: pointer; outline: none;
+    background: linear-gradient(to right, var(--music-fill, #3b82f6) 0%, var(--music-fill, #3b82f6) var(--music-pct, 0%), #d4d4d4 var(--music-pct, 0%), #d4d4d4 100%);
+  }
+  .dark #music-player input[type=range] {
+    background: linear-gradient(to right, var(--music-fill, #3b82f6) 0%, var(--music-fill, #3b82f6) var(--music-pct, 0%), #525252 var(--music-pct, 0%), #525252 100%);
+  }
+  #music-player input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--music-fill, #3b82f6); cursor: pointer; border: none;
+  }
+  #music-player input[type=range]::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--music-fill, #3b82f6); cursor: pointer; border: none;
+  }
+
+   
+  #music-player .mp-card { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.08); }
+  #music-player .mp-title { color: #1e293b; }
+  #music-player .mp-time  { color: #64748b; }
+  #music-player .mp-btn   { color: #64748b; }
+  #music-player .mp-vol   { color: #94a3b8; }
+
+   
+  .dark #music-player .mp-card { border-color: rgba(59,130,246,0.3); background: rgba(30,58,138,0.25); }
+  .dark #music-player #disc-badge { background: rgba(59,130,246,0.25); color: rgba(147,197,253,0.9); }
+  .dark #music-player .mp-title { color: #fff; }
+  .dark #music-player .mp-time  { color: rgba(255,255,255,0.7); }
+  .dark #music-player .mp-btn   { color: rgba(255,255,255,0.6); }
+  .dark #music-player .mp-vol   { color: rgba(255,255,255,0.5); }
+
+   
+  @keyframes mp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  #music-player .mp-mini.playing .mp-spin { animation: mp-spin 3s linear infinite; }
+</style>
+
+<div id="music-player" style="position:fixed; bottom:1rem; left:1rem; z-index:50; font-family:inherit;">
+
+  
+  <div class="mp-mini-wrap" style="display:flex; flex-direction:column; align-items:center;"
+    onmouseenter="document.getElementById('mp-mini-circle').style.transform='scale(1.08)'; document.getElementById('mp-close-btn').style.display='flex';"
+    onmouseleave="document.getElementById('mp-mini-circle').style.transform='scale(1)'; document.getElementById('mp-close-btn').style.display='none';">
+    
+    <div id="mp-close-btn" onclick="closePlayer()"
+      style="display:none; width:20px; height:20px; margin-bottom:4px; border-radius:50%; background:rgba(239,68,68,0.9); color:#fff;
+      align-items:center; justify-content:center; cursor:pointer; font-size:11px; line-height:1;
+      box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="close">✕</div>
+    
+    <div id="mp-mini-circle" class="mp-mini" onclick="expandPlayer()"
+      style="width:44px; height:44px; border-radius:50%; background:rgba(59,130,246,0.9);
+      display:flex; align-items:center; justify-content:center; cursor:pointer;
+      box-shadow:0 4px 12px rgba(59,130,246,0.3); transition: transform .2s;"
+      title="click to expand">
+      <svg class="mp-spin" style="width:22px; height:22px; color:#fff;" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/>
+        <circle cx="6" cy="18" r="3"/>
+        <circle cx="18" cy="16" r="3"/>
+      </svg>
+    </div>
+  </div>
+
+  
+  <div class="mp-card" style="display:none; width:18rem; border-radius:0.75rem; padding:1rem; box-shadow:0 25px 50px -12px rgba(59,130,246,0.2);">
+    
+    <div style="margin-bottom:0.5rem;">
+      <span id="disc-badge" style="display:inline-block; font-size:0.65rem; font-weight:700; letter-spacing:0.05em;
+        padding:1px 6px; border-radius:3px; background:rgba(59,130,246,0.15); color:var(--music-fill, #3b82f6); margin-bottom:0.25rem;">DISC 1</span>
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span class="mp-title" style="font-size:0.875rem; font-weight:600; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Select a song</span>
+        <button onclick="minimizePlayer()" class="mp-btn" style="background:none; border:none; cursor:pointer; padding:0; line-height:0;" title="minimize">
+          <svg style="width:18px; height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6"/></svg>
+        </button>
+      </div>
+    </div>
+    
+    <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+      <button id="play-btn" onclick="togglePlay()" style="flex-shrink:0; width:2.5rem; height:2.5rem; border-radius:50%;
+        background:var(--music-fill, #3b82f6); color:#fff; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="play/pause">
+        <svg id="play-icon" style="width:20px; height:20px;" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+        <svg id="pause-icon" style="width:20px; height:20px; display:none;" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+      </button>
+      <input type="range" id="progress-bar" value="0" min="0" max="100" step="0.1" oninput="seek(this.value)" style="flex:1;" />
+      <span id="time-display" class="mp-time" style="font-size:0.75rem; text-align:right; min-width:4rem;">0:00 / 0:00</span>
+    </div>
+    
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <button onclick="prevSong()" class="mp-btn" style="background:none; border:none; cursor:pointer; padding:0; line-height:0;" title="previous">
+        <svg style="width:16px; height:16px;" fill="currentColor" viewBox="0 0 20 20"><path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/></svg>
+      </button>
+      <button onclick="nextSong()" class="mp-btn" style="background:none; border:none; cursor:pointer; padding:0; line-height:0;" title="next">
+        <svg style="width:16px; height:16px;" fill="currentColor" viewBox="0 0 20 20"><path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L9 10.798V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 009 6v2.798L4.555 5.168z"/></svg>
+      </button>
+      <div style="display:flex; align-items:center; gap:0.25rem; margin-left:auto;">
+        <svg class="mp-vol" style="width:14px; height:14px;" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>
+        <input type="range" id="volume-bar" value="70" min="0" max="100" oninput="setVolume(this.value)" style="width:4rem;" />
+      </div>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+  </div>
+</div>
+
+<script>
+  
+  
+  const musicFiles = [
+    "816ThreeNumbers - True Home, True World (2023 Rework).flac",
+    "Pure Ruby.mp3",
+    "Toby Fox - A CYBER'S WORLD？.flac",
+    "Toby Fox - Field Of Hopes And Dreams.flac",
+    "Toby Fox - Flower Castle.flac",
+    "Toby Fox - Hammer of Justice.flac",
+    "Toby Fox - Petal Dance.flac",
+    "Toby Fox - Sunset of Seven Suns.flac",
+    "Toby Fox - TV WORLD.flac",
+    "Toby Fox - The Third Sanctuary.flac",
+    "Toby Fox Itoki Hana - Dark Sanctuary.flac",
+    "Toby Fox insaneintherainmusic - Garden of Hopes and Dreams.flac",
+    "Toby Fox かめりあ - Flower Man.flac",
+  ];
+  const playlist = musicFiles.map(function(fileName) {
+    return {
+      title: fileName.replace(/\.(mp3|flac)$/i, ""),
+      src: "/music/" + encodeURIComponent(fileName),
+      disc: "Music"
+    };
+  });
+  
+
+  const PRIMARY = '#3b82f6';
+  document.documentElement.style.setProperty('--music-fill', PRIMARY);
+
+  let currentIndex = 0, isPlaying = false, closed = false;
+  const audio = document.getElementById("audio");
+  const playIcon = document.getElementById("play-icon");
+  const pauseIcon = document.getElementById("pause-icon");
+  const progressBar = document.getElementById("progress-bar");
+  const volumeBar = document.getElementById("volume-bar");
+  const timeDisplay = document.getElementById("time-display");
+  const songTitle = document.querySelector(".mp-title");
+  const miniCircle = document.querySelector(".mp-mini");
+  const mpCard = document.querySelector(".mp-card");
+
+  function fmt(t) {
+    var m = Math.floor(t / 60);
+    var s = Math.floor(t % 60).toString().padStart(2, "0");
+    return m + ":" + s;
+  }
+
+  function loadSong(index) {
+    if (index < 0 || index >= playlist.length) return;
+    currentIndex = index;
+    var song = playlist[index];
+    songTitle.textContent = song.title;
+    document.getElementById("disc-badge").textContent = song.disc;
+    if (song.src) { audio.src = song.src; audio.load(); }
+  }
+
+  function togglePlay() {
+    if (!playlist[currentIndex] || !playlist[currentIndex].src) return;
+    isPlaying ? audio.pause() : audio.play().catch(function(){});
+  }
+
+  function nextSong() {
+    loadSong((currentIndex + 1) % playlist.length);
+    audio.play().catch(function(){});
+  }
+
+  function prevSong() {
+    loadSong((currentIndex - 1 + playlist.length) % playlist.length);
+    audio.play().catch(function(){});
+  }
+
+  function seek(val) {
+    if (audio.duration) audio.currentTime = (val / 100) * audio.duration;
+  }
+
+  function setVolume(val) {
+    audio.volume = val / 100;
+    updateRangeBg(volumeBar, val);
+  }
+
+  function updateRangeBg(el, pct) {
+    el.style.setProperty('--music-pct', pct + '%');
+  }
+
+  function minimizePlayer() {
+    mpCard.style.display = 'none';
+    miniCircle.style.display = 'flex';
+  }
+
+  function expandPlayer() {
+    if (closed) return;
+    mpCard.style.display = 'block';
+    miniCircle.style.display = 'none';
+  }
+
+  function closePlayer() {
+    closed = true;
+    audio.pause();
+    mpCard.style.display = 'none';
+    miniCircle.style.display = 'none';
+    document.getElementById('mp-reopen').style.display = 'flex';
+  }
+
+  function reopenPlayer() {
+    closed = false;
+    miniCircle.style.display = 'flex';
+    document.getElementById('mp-reopen').style.display = 'none';
+  }
+
+  audio.addEventListener("play", function() {
+    isPlaying = true;
+    playIcon.style.display = "none";
+    pauseIcon.style.display = "";
+    miniCircle.classList.add("playing");
+  });
+  audio.addEventListener("pause", function() {
+    isPlaying = false;
+    playIcon.style.display = "";
+    pauseIcon.style.display = "none";
+    miniCircle.classList.remove("playing");
+  });
+  audio.addEventListener("timeupdate", function() {
+    if (audio.duration) {
+      var pct = (audio.currentTime / audio.duration) * 100;
+      progressBar.value = pct;
+      updateRangeBg(progressBar, pct);
+      timeDisplay.textContent = fmt(audio.currentTime) + " / " + fmt(audio.duration);
+    }
+  });
+  audio.addEventListener("ended", nextSong);
+
+  
+  function saveState() {
+    var state = {
+      idx: currentIndex, time: audio.currentTime || 0,
+      playing: isPlaying, vol: audio.volume, closed: closed
+    };
+    localStorage.setItem('mp-state', JSON.stringify(state));
+  }
+
+  function restoreState() {
+    try {
+      var raw = localStorage.getItem('mp-state');
+      if (!raw) return false;
+      var s = JSON.parse(raw);
+      if (s.idx < 0 || s.idx >= playlist.length) return false;
+      loadSong(s.idx);
+      audio.volume = s.vol;
+      volumeBar.value = s.vol * 100;
+      updateRangeBg(volumeBar, s.vol * 100);
+      if (s.time > 0) {
+        audio.addEventListener('loadedmetadata', function seekOnce() {
+          audio.currentTime = s.time;
+          audio.removeEventListener('loadedmetadata', seekOnce);
+        });
+      }
+      if (!s.closed && s.playing) {
+        closed = false;
+        expandPlayer();
+        audio.play().catch(function(){});
+      } else if (!s.closed && !s.playing) {
+        closed = false;
+        miniCircle.style.display = 'flex';
+      } else {
+        closed = true;
+        miniCircle.style.display = 'none';
+        document.getElementById('mp-reopen').style.display = 'flex';
+      }
+      return true;
+    } catch(e) { return false; }
+  }
+
+  window.addEventListener('beforeunload', saveState);
+  
+  setInterval(saveState, 5000);
+
+  audio.volume = volumeBar.value / 100;
+  updateRangeBg(volumeBar, volumeBar.value);
+  if (!restoreState()) loadSong(0);
+</script>
+
+
+<div id="mp-reopen" onclick="reopenPlayer()"
+  style="display:none; position:fixed; left:0; bottom:2rem; z-index:50;
+  width:24px; height:48px; border-radius:0 24px 24px 0;
+  background:rgba(59,130,246,0.85); cursor:pointer;
+  box-shadow:2px 0 8px rgba(59,130,246,0.2);"
+  title="reopen">
+  <span style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+  <svg style="width:14px; height:14px; color:#fff; margin-right:4px;" fill="currentColor" viewBox="0 0 20 20">
+    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.707-10.293a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L9.414 11H13a1 1 0 100-2H9.414l1.293-1.293z" clip-rule="evenodd"/>
+  </svg>
+  </span>
+</div>
+<button
+  id="background-toggle"
+  class="background-toggle"
+  type="button"
+  aria-pressed="false"
+  aria-label="切换为视频背景"
+  title="切换为视频背景">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 5.5h16v13H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17M16.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+  </svg>
+  <span>切换背景</span>
+</button>
+
+<script>
+  (() => {
+    const storageKey = 'galeink-background';
+    const body = document.body;
+    const background = document.querySelector('.sunset-background');
+    const video = background?.querySelector('video');
+    const source = video?.querySelector('source');
+    const toggle = document.getElementById('background-toggle');
+    if (!background || !video || !source || !toggle) return;
+
+    let videoLoaded = false;
+    let ticking = false;
+
+    const loadVideo = () => {
+      if (videoLoaded) return;
+      source.src = source.dataset.src;
+      video.load();
+      videoLoaded = true;
+    };
+
+    const updateBlur = () => {
+      const progress = Math.min(window.scrollY / 400, 1);
+      background.style.setProperty('--sunset-scroll-blur', `${(progress * 12).toFixed(2)}px`);
+      ticking = false;
+    };
+
+    const requestBlurUpdate = () => {
+      if (ticking || !body.classList.contains('sunset-page')) return;
+      ticking = true;
+      window.requestAnimationFrame(updateBlur);
+    };
+
+    const setBackground = (useVideo, persist = true) => {
+      body.classList.toggle('sunset-page', useVideo);
+      window.dispatchEvent(new CustomEvent('galeink:background-change', {
+        detail: { useVideo }
+      }));
+      toggle.setAttribute('aria-pressed', String(useVideo));
+      toggle.setAttribute('aria-label', useVideo ? '切换为纯色背景' : '切换为视频背景');
+      toggle.title = useVideo ? '切换为纯色背景' : '切换为视频背景';
+
+      if (useVideo) {
+        loadVideo();
+        updateBlur();
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(storageKey, useVideo ? 'video' : 'solid');
+        } catch (_) {}
+      }
+    };
+
+    let savedBackground = null;
+    try {
+      savedBackground = localStorage.getItem(storageKey);
+    } catch (_) {}
+
+    const initialBackground = savedBackground || body.dataset.defaultBackground || 'solid';
+    setBackground(initialBackground === 'video', false);
+    toggle.addEventListener('click', () => {
+      setBackground(!body.classList.contains('sunset-page'));
+    });
+    window.addEventListener('scroll', requestBlurUpdate, { passive: true });
+  })();
+</script>
+</body>
+  
+</html>

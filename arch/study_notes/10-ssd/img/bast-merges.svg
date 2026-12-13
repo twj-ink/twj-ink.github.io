@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="960" height="390" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">BAST 三种合并操作对比（Switch / Partial / Full Merge）</text>
+
+  <!-- Panel 1: Switch Merge -->
+  <rect x="20" y="54" width="295" height="316" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="167" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">1. Switch Merge（最优：0 次拷贝）</text>
+  <text x="167" y="100" text-anchor="middle" font-size="11.5" fill="#15803d">数据块全失效 + 日志块按序写满</text>
+
+  <!-- Data block -->
+  <text x="80" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Data Block</text>
+  <rect x="42" y="136" width="76" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="80" y="152" text-anchor="middle" font-size="11" fill="#475569">Invalid</text>
+  <rect x="42" y="160" width="76" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="80" y="176" text-anchor="middle" font-size="11" fill="#475569">Invalid</text>
+  <rect x="42" y="184" width="76" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="80" y="200" text-anchor="middle" font-size="11" fill="#475569">Invalid</text>
+  <rect x="42" y="208" width="76" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="80" y="224" text-anchor="middle" font-size="11" fill="#475569">Invalid</text>
+  <text x="80" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">直接 Erase</text>
+
+  <!-- Log block -->
+  <text x="242" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Log Block</text>
+  <rect x="204" y="136" width="76" height="24" fill="#bbf7d0" stroke="#16a34a"/><text x="242" y="152" text-anchor="middle" font-size="11" fill="#14532d">LPN 0</text>
+  <rect x="204" y="160" width="76" height="24" fill="#bbf7d0" stroke="#16a34a"/><text x="242" y="176" text-anchor="middle" font-size="11" fill="#14532d">LPN 1</text>
+  <rect x="204" y="184" width="76" height="24" fill="#bbf7d0" stroke="#16a34a"/><text x="242" y="200" text-anchor="middle" font-size="11" fill="#14532d">LPN 2</text>
+  <rect x="204" y="208" width="76" height="24" fill="#bbf7d0" stroke="#16a34a"/><text x="242" y="224" text-anchor="middle" font-size="11" fill="#14532d">LPN 3</text>
+  <text x="242" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">直接转正为 Data</text>
+
+  <!-- Arrow -->
+  <path d="M198 184 L126 184" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrG)"/>
+  <text x="162" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">改指针</text>
+
+  <rect x="36" y="280" width="263" height="72" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="167" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">开销：0 次页拷贝 + 1 次块擦除</text>
+  <text x="167" y="322" text-anchor="middle" font-size="11" fill="#334155">只需修改映射表，将日志块</text>
+  <text x="167" y="339" text-anchor="middle" font-size="11" fill="#334155">直接切换为新的数据块</text>
+
+  <!-- Panel 2: Partial Merge -->
+  <rect x="332" y="54" width="295" height="316" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="479" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">2. Partial Merge（中等：少量拷贝）</text>
+  <text x="479" y="100" text-anchor="middle" font-size="11.5" fill="#b45309">数据块尚有有效页 + 日志块按序写入</text>
+
+  <text x="392" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Data Block</text>
+  <rect x="354" y="136" width="76" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="392" y="152" text-anchor="middle" font-size="11" fill="#475569">Invalid</text>
+  <rect x="354" y="160" width="76" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="392" y="176" text-anchor="middle" font-size="11" fill="#475569">Invalid</text>
+  <rect x="354" y="184" width="76" height="24" fill="#fde68a" stroke="#d97706"/><text x="392" y="200" text-anchor="middle" font-size="11" fill="#78350f">LPN 2 (Valid)</text>
+  <rect x="354" y="208" width="76" height="24" fill="#fde68a" stroke="#d97706"/><text x="392" y="224" text-anchor="middle" font-size="11" fill="#78350f">LPN 3 (Valid)</text>
+  <text x="392" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">拷贝后 Erase</text>
+
+  <text x="554" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Log Block</text>
+  <rect x="516" y="136" width="76" height="24" fill="#bbf7d0" stroke="#16a34a"/><text x="554" y="152" text-anchor="middle" font-size="11" fill="#14532d">LPN 0</text>
+  <rect x="516" y="160" width="76" height="24" fill="#bbf7d0" stroke="#16a34a"/><text x="554" y="176" text-anchor="middle" font-size="11" fill="#14532d">LPN 1</text>
+  <rect x="516" y="184" width="76" height="24" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4 2"/><text x="554" y="200" text-anchor="middle" font-size="11" fill="#94a3b8">Free ← LPN2</text>
+  <rect x="516" y="208" width="76" height="24" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4 2"/><text x="554" y="224" text-anchor="middle" font-size="11" fill="#94a3b8">Free ← LPN3</text>
+  <text x="554" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">补齐后转正 Data</text>
+
+  <path d="M434 206 L510 206" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrO)"/>
+  <text x="472" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Copy</text>
+
+  <rect x="348" y="280" width="263" height="72" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <text x="479" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">开销：部分页拷贝 + 1 次块擦除</text>
+  <text x="479" y="322" text-anchor="middle" font-size="11" fill="#334155">将 Data Block 剩余有效页补拷贝到</text>
+  <text x="479" y="339" text-anchor="middle" font-size="11" fill="#334155">Log Block 空位，再擦除原 Data Block</text>
+
+  <!-- Panel 3: Full Merge -->
+  <rect x="644" y="54" width="296" height="316" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="792" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">3. Full Merge（最差：整块拷贝）</text>
+  <text x="792" y="100" text-anchor="middle" font-size="11.5" fill="#b91c1c">最常见：日志块中有效页乱序分布</text>
+
+  <text x="688" y="128" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Data</text>
+  <rect x="658" y="136" width="60" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="688" y="152" text-anchor="middle" font-size="10.5" fill="#475569">Inv</text>
+  <rect x="658" y="160" width="60" height="24" fill="#fde68a" stroke="#d97706"/><text x="688" y="176" text-anchor="middle" font-size="10.5" fill="#78350f">LPN 1</text>
+  <rect x="658" y="184" width="60" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="688" y="200" text-anchor="middle" font-size="10.5" fill="#475569">Inv</text>
+  <rect x="658" y="208" width="60" height="24" fill="#fde68a" stroke="#d97706"/><text x="688" y="224" text-anchor="middle" font-size="10.5" fill="#78350f">LPN 3</text>
+  <text x="688" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Erase</text>
+
+  <text x="768" y="128" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Log</text>
+  <rect x="738" y="136" width="60" height="24" fill="#fca5a5" stroke="#dc2626"/><text x="768" y="152" text-anchor="middle" font-size="10.5" fill="#7f1d1d">LPN 2</text>
+  <rect x="738" y="160" width="60" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="768" y="176" text-anchor="middle" font-size="10.5" fill="#475569">Inv</text>
+  <rect x="738" y="184" width="60" height="24" fill="#fca5a5" stroke="#dc2626"/><text x="768" y="200" text-anchor="middle" font-size="10.5" fill="#7f1d1d">LPN 0</text>
+  <rect x="738" y="208" width="60" height="24" fill="#cbd5e1" stroke="#64748b"/><text x="768" y="224" text-anchor="middle" font-size="10.5" fill="#475569">Inv</text>
+  <text x="768" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Erase</text>
+
+  <text x="886" y="128" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">New Free Block</text>
+  <rect x="850" y="136" width="72" height="24" fill="#dbeafe" stroke="#2563eb"/><text x="886" y="152" text-anchor="middle" font-size="10.5" fill="#1e3a8a">LPN 0</text>
+  <rect x="850" y="160" width="72" height="24" fill="#dbeafe" stroke="#2563eb"/><text x="886" y="176" text-anchor="middle" font-size="10.5" fill="#1e3a8a">LPN 1</text>
+  <rect x="850" y="184" width="72" height="24" fill="#dbeafe" stroke="#2563eb"/><text x="886" y="200" text-anchor="middle" font-size="10.5" fill="#1e3a8a">LPN 2</text>
+  <rect x="850" y="208" width="72" height="24" fill="#dbeafe" stroke="#2563eb"/><text x="886" y="224" text-anchor="middle" font-size="10.5" fill="#1e3a8a">LPN 3</text>
+  <text x="886" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">新 Data Block</text>
+
+  <path d="M802 184 L844 184" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrR)"/>
+  <text x="823" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">合并</text>
+
+  <rect x="660" y="280" width="264" height="72" rx="6" fill="#ffffff" stroke="#fecaca"/>
+  <text x="792" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">开销：整块页拷贝 + 2 次块擦除</text>
+  <text x="792" y="322" text-anchor="middle" font-size="11" fill="#334155">分配新块，将 Data 与 Log 中有效页</text>
+  <text x="792" y="339" text-anchor="middle" font-size="11" fill="#334155">全部按序拷贝，原两块双双擦除</text>
+
+  <defs>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#16a34a"/></marker>
+    <marker id="arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#dc2626"/></marker>
+  </defs>
+</svg>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Storage on GaleInk&#39;s blog</title>
+    <link>https://twj-ink.github.io/tags/storage/</link>
+    <description>Recent content in Storage on GaleInk&#39;s blog</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en</language>
+    <managingEditor>298731943@qq.com (GaleInk)</managingEditor>
+    <webMaster>298731943@qq.com (GaleInk)</webMaster>
+    <copyright>Copy, _right?_ :thinking_face:</copyright>
+    <lastBuildDate>Sun, 13 Dec 2026 23:43:38 +0800</lastBuildDate><atom:link href="https://twj-ink.github.io/tags/storage/index.xml" rel="self" type="application/rss+xml" />
+    
+    <item>
+      <title>计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收</title>
+      <link>https://twj-ink.github.io/arch/study_notes/10-ssd/</link>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <author>298731943@qq.com (GaleInk)</author>
+      <guid>https://twj-ink.github.io/arch/study_notes/10-ssd/</guid>
+      <description>从 NAND Flash 的先擦后写与粒度不对称出发，系统梳理 FTL 的页级/块级/混合地址映射（BAST、FAST、Superblock），以及 GC 机制、写放大、磨损均衡、TRIM 与预留空间（OP）</description>
+      
+    </item>
+    
+  </channel>
+</rss>

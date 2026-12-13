@@ -12,6 +12,26 @@
     <atom:link href="https://twj-ink.github.io/arch/study_notes/index.xml" rel="self" type="application/rss+xml" />
     
     <item>
+      <title>计算机体系结构笔记10：SSD 内部架构——FTL、地址映射与垃圾回收</title>
+      <link>https://twj-ink.github.io/arch/study_notes/10-ssd/</link>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <author>298731943@qq.com (GaleInk)</author>
+      <guid>https://twj-ink.github.io/arch/study_notes/10-ssd/</guid>
+      <description>从 NAND Flash 的先擦后写与粒度不对称出发，系统梳理 FTL 的页级/块级/混合地址映射（BAST、FAST、Superblock），以及 GC 机制、写放大、磨损均衡、TRIM 与预留空间（OP）</description>
+      
+    </item>
+    
+    <item>
+      <title>计算机体系结构笔记9：非易失性内存（NVM）导论</title>
+      <link>https://twj-ink.github.io/arch/study_notes/9-nvm/</link>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+      <author>298731943@qq.com (GaleInk)</author>
+      <guid>https://twj-ink.github.io/arch/study_notes/9-nvm/</guid>
+      <description>从易失与非易失存储的差异出发，按材料级、阵列级、大容量扩展与可靠性四个层次，系统梳理 Flash 与 PCM 的核心原理及系统级挑战</description>
+      
+    </item>
+    
+    <item>
       <title>计算机体系结构笔记8：多处理器与缓存一致性</title>
       <link>https://twj-ink.github.io/arch/study_notes/8-multiprocessor/</link>
       <pubDate>Thu, 12 Nov 2026 00:00:00 +0000</pubDate>

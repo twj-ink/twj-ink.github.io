@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="960" height="340" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">图解 2：第二次更新 WRITE Data2 @ 0x0F（当前块已满 → 切换新空闲块 Block 1023）</text>
+
+  <!-- Mapping Table -->
+  <rect x="24" y="56" width="215" height="122" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="131" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Mapping Table</text>
+  <rect x="34" y="88" width="52" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="60" y="103" text-anchor="middle" font-size="11" font-weight="700">LPN</text>
+  <rect x="86" y="88" width="72" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="122" y="103" text-anchor="middle" font-size="11" font-weight="700">Block#</text>
+  <rect x="158" y="88" width="70" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="193" y="103" text-anchor="middle" font-size="11" font-weight="700">Page#</text>
+
+  <rect x="34" y="110" width="52" height="38" fill="#fef9c3" stroke="#eab308"/><text x="60" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#854d0e">0x0F</text>
+  <rect x="86" y="110" width="72" height="38" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="122" y="125" text-anchor="middle" font-size="10" fill="#dc2626" text-decoration="line-through">1022</text>
+  <text x="122" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">→ 1023</text>
+  <rect x="158" y="110" width="70" height="38" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="193" y="125" text-anchor="middle" font-size="10" fill="#dc2626" text-decoration="line-through">1023</text>
+  <text x="193" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">→ 0</text>
+
+  <!-- Block Info Table -->
+  <rect x="24" y="196" width="440" height="122" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="244" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Block Info Table（查表换新块）</text>
+  <rect x="36" y="224" width="66" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="69" y="239" text-anchor="middle" font-size="11" font-weight="700">Block#</text>
+  <rect x="102" y="224" width="110" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="157" y="239" text-anchor="middle" font-size="11" font-weight="700">Valid Count</text>
+  <rect x="212" y="224" width="122" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="273" y="239" text-anchor="middle" font-size="11" font-weight="700">Erased</text>
+  <rect x="334" y="224" width="118" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="393" y="239" text-anchor="middle" font-size="11" font-weight="700">Sequence#</text>
+
+  <rect x="36" y="246" width="66" height="28" fill="#fef2f2" stroke="#fca5a5"/><text x="69" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991b1b">1022</text>
+  <rect x="102" y="246" width="110" height="28" fill="#ffffff" stroke="#cbd5e1"/><text x="157" y="264" text-anchor="middle" font-size="11" fill="#475569">20 → 19 (减1)</text>
+  <rect x="212" y="246" width="122" height="28" fill="#fef2f2" stroke="#fca5a5"/><text x="273" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">False（无空页）</text>
+  <rect x="334" y="246" width="118" height="28" fill="#fef2f2" stroke="#fca5a5"/><text x="393" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">0</text>
+
+  <rect x="36" y="274" width="66" height="30" fill="#dcfce7" stroke="#16a34a"/><text x="69" y="293" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">1023</text>
+  <rect x="102" y="274" width="110" height="30" fill="#dcfce7" stroke="#16a34a"/><text x="157" y="293" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">0 → 1</text>
+  <rect x="212" y="274" width="122" height="30" fill="#dcfce7" stroke="#16a34a"/><text x="273" y="293" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">True → False</text>
+  <rect x="334" y="274" width="118" height="30" fill="#dcfce7" stroke="#16a34a"/><text x="393" y="293" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">0 → 1</text>
+
+  <!-- Block 1022 (Full) -->
+  <rect x="496" y="56" width="206" height="262" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="599" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">Block 1022（已满）</text>
+  <rect x="512" y="92" width="174" height="26" fill="#e2e8f0" stroke="#94a3b8"/><text x="599" y="109" text-anchor="middle" font-size="11" fill="#64748b">Page 24: Data0 (Invalid)</text>
+  <rect x="512" y="126" width="174" height="90" fill="#f1f5f9" stroke="#cbd5e1"/><text x="599" y="175" text-anchor="middle" font-size="11" fill="#64748b">其他已写页...</text>
+  <rect x="512" y="224" width="174" height="38" fill="#fecaca" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="599" y="241" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Page 1023: Data1</text>
+  <text x="599" y="256" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">① Valid → Invalid</text>
+  <text x="599" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">没有空闲页可分配!</text>
+
+  <!-- Block 1023 (New Free Block) -->
+  <rect x="728" y="56" width="208" height="262" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="832" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Block 1023（选中新块）</text>
+  <rect x="744" y="92" width="176" height="44" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+  <text x="832" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">② Page 0: 写入 Data2</text>
+  <text x="832" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">OOB: 0x0F | Valid</text>
+  <rect x="744" y="144" width="176" height="30" fill="#ffffff" stroke="#86efac" stroke-dasharray="4 2"/><text x="832" y="163" text-anchor="middle" font-size="11" fill="#15803d">Page 1: Free ← 下次 Seq#=1</text>
+  <rect x="744" y="182" width="176" height="100" fill="#ffffff" stroke="#bbf7d0" stroke-dasharray="4 2"/><text x="832" y="236" text-anchor="middle" font-size="11" fill="#64748b">Page 2 ~ Page 1023 (Free)</text>
+
+  <!-- Arrow from 1022 full to 1023 -->
+  <path d="M686 242 C712 242, 706 114, 738 114" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#aG2)"/>
+
+  <defs>
+    <marker id="aG2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#16a34a"/></marker>
+  </defs>
+</svg>

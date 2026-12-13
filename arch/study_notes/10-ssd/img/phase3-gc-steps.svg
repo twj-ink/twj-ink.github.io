@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="960" height="360" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">图解 3：Phase 3 垃圾回收（GC）四步完整流程（选受害块 → 选空闲块 → 迁移有效页 → 擦除）</text>
+
+  <!-- Left: Block Info Table -->
+  <rect x="20" y="54" width="268" height="170" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="154" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">①② 查 Block Info Table</text>
+  <rect x="30" y="84" width="58" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="59" y="99" text-anchor="middle" font-size="10.5" font-weight="700">Block#</text>
+  <rect x="88" y="84" width="76" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="126" y="99" text-anchor="middle" font-size="10.5" font-weight="700">Valid 数</text>
+  <rect x="164" y="84" width="114" height="22" fill="#e2e8f0" stroke="#94a3b8"/><text x="221" y="99" text-anchor="middle" font-size="10.5" font-weight="700">Erased / 角色</text>
+
+  <rect x="30" y="106" width="58" height="26" fill="#dcfce7" stroke="#16a34a"/><text x="59" y="123" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">1020</text>
+  <rect x="88" y="106" width="76" height="26" fill="#dcfce7" stroke="#16a34a"/><text x="126" y="123" text-anchor="middle" font-size="11" fill="#166534">0 → 2</text>
+  <rect x="164" y="106" width="114" height="26" fill="#dcfce7" stroke="#16a34a"/><text x="221" y="123" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">True (② 目标空闲块)</text>
+
+  <rect x="30" y="132" width="58" height="24" fill="#ffffff" stroke="#cbd5e1"/><text x="59" y="148" text-anchor="middle" font-size="11" fill="#475569">1021</text>
+  <rect x="88" y="132" width="76" height="24" fill="#ffffff" stroke="#cbd5e1"/><text x="126" y="148" text-anchor="middle" font-size="11" fill="#475569">123</text>
+  <rect x="164" y="132" width="114" height="24" fill="#ffffff" stroke="#cbd5e1"/><text x="221" y="148" text-anchor="middle" font-size="10.5" fill="#64748b">False</text>
+
+  <rect x="30" y="156" width="58" height="24" fill="#ffffff" stroke="#cbd5e1"/><text x="59" y="172" text-anchor="middle" font-size="11" fill="#475569">1022</text>
+  <rect x="88" y="156" width="76" height="24" fill="#ffffff" stroke="#cbd5e1"/><text x="126" y="172" text-anchor="middle" font-size="11" fill="#475569">14</text>
+  <rect x="164" y="156" width="114" height="24" fill="#ffffff" stroke="#cbd5e1"/><text x="221" y="172" text-anchor="middle" font-size="10.5" fill="#64748b">False</text>
+
+  <rect x="30" y="180" width="58" height="30" fill="#fee2e2" stroke="#dc2626"/><text x="59" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">1023</text>
+  <rect x="88" y="180" width="76" height="30" fill="#fee2e2" stroke="#dc2626"/><text x="126" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">2 (最少!)</text>
+  <rect x="164" y="180" width="114" height="30" fill="#fee2e2" stroke="#dc2626"/><text x="221" y="199" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">① 受害块 → ④ 擦除</text>
+
+  <!-- Bottom Left: Mapping Table Update -->
+  <rect x="20" y="238" width="268" height="106" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="154" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">③ 同步更新 Mapping Table</text>
+  <rect x="32" y="268" width="60" height="28" fill="#fef9c3" stroke="#eab308"/><text x="62" y="286" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854d0e">0x0A</text>
+  <rect x="92" y="268" width="184" height="28" fill="#ffffff" stroke="#93c5fd"/><text x="184" y="286" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">(1023, 0) → (1020, 0)</text>
+  <rect x="32" y="300" width="60" height="28" fill="#fef9c3" stroke="#eab308"/><text x="62" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854d0e">0xE2</text>
+  <rect x="92" y="300" width="184" height="28" fill="#ffffff" stroke="#93c5fd"/><text x="184" y="318" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">(1023, 3) → (1020, 1)</text>
+
+  <!-- Middle: Victim Block 1023 -->
+  <rect x="324" y="54" width="210" height="290" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="429" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">受害块 Block 1023</text>
+  <text x="429" y="96" text-anchor="middle" font-size="11" fill="#b91c1c">有效页最少（仅 2 个）</text>
+
+  <rect x="342" y="108" width="174" height="36" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="429" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Page 0: 0x0A (Valid)</text>
+  <rect x="342" y="150" width="174" height="32" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="429" y="170" text-anchor="middle" font-size="11.5" fill="#64748b">Page 1: Invalid（丢弃）</text>
+  <rect x="342" y="188" width="174" height="32" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="429" y="208" text-anchor="middle" font-size="11.5" fill="#64748b">Page 2: Invalid（丢弃）</text>
+  <rect x="342" y="226" width="174" height="36" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="429" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Page 3: 0xE2 (Valid)</text>
+
+  <rect x="342" y="276" width="174" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="429" y="298" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">④ 搬完后整块 Erase!</text>
+  <text x="429" y="317" text-anchor="middle" font-size="11" fill="#991b1b">Valid=0, Erased=True</text>
+
+  <!-- Right: Target Free Block 1020 -->
+  <rect x="650" y="54" width="286" height="290" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="793" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">目标空闲块 Block 1020</text>
+  <text x="793" y="96" text-anchor="middle" font-size="11" fill="#15803d">接收迁移来的有效页</text>
+
+  <rect x="672" y="108" width="242" height="38" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="793" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Page 0: 0x0A 数据（Valid）</text>
+  <rect x="672" y="154" width="242" height="38" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="793" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Page 1: 0xE2 数据（Valid）</text>
+  <rect x="672" y="200" width="242" height="62" fill="#ffffff" stroke="#86efac" stroke-dasharray="4 2"/>
+  <text x="793" y="235" text-anchor="middle" font-size="11.5" fill="#15803d">Page 2 ~ Page 1023：保持 Free</text>
+
+  <rect x="672" y="276" width="242" height="52" rx="6" fill="#ffffff" stroke="#bbf7d0"/>
+  <text x="793" y="298" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">结果：净释放 1 个整块</text>
+  <text x="793" y="317" text-anchor="middle" font-size="11" fill="#334155">Block 1023 恢复为全新空闲块</text>
+
+  <!-- Migration Arrows -->
+  <path d="M518 126 L664 126" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aB3)"/>
+  <text x="591" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">③ Copy 0x0A</text>
+  <path d="M518 244 C585 244, 585 174, 664 174" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aB3)"/>
+  <text x="591" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">③ Copy 0xE2</text>
+
+  <defs>
+    <marker id="aB3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/></marker>
+  </defs>
+</svg>
